@@ -33,7 +33,10 @@ function now(): string {
 function AnswerBlock({ answer, onFollowUp }: { answer: AssistantAnswer; onFollowUp?: (q: string) => void }) {
   return (
     <div className="min-w-0">
-      <h3 className="font-display text-[19px] font-semibold leading-tight tracking-[-0.025em] text-ink-900">{answer.title}</h3>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h3 className="font-display text-[19px] font-semibold leading-tight tracking-[-0.025em] text-ink-900">{answer.title}</h3>
+        {answer.basis && <Badge tone={answer.basis === 'model' ? 'teal' : answer.basis === 'scenario' ? 'warn' : 'neutral'}>{answer.basis}</Badge>}
+      </div>
       <div className="mt-2.5 space-y-2.5">
         {answer.paragraphs.map((p, i) => (
           <p key={i} className="text-[13px] leading-[1.75] text-ink-600">{p}</p>
@@ -57,6 +60,18 @@ function AnswerBlock({ answer, onFollowUp }: { answer: AssistantAnswer; onFollow
               <span className="mono text-ink-600">{e.value}</span>
             </span>
           ))}
+        </div>
+      )}
+      {answer.citations && answer.citations.length > 0 && (
+        <div className="mt-3">
+          <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-500">Cited trades</div>
+          <div className="flex flex-wrap gap-1.5">
+            {answer.citations.map((id) => (
+              <Link key={id} to={`/app/replay?trade=${encodeURIComponent(id)}`} className="mono rounded-md border border-paper-line px-1.5 py-0.5 text-[10px] text-ink-600 hover:border-rust-400 hover:text-rust-600">
+                {id}
+              </Link>
+            ))}
+          </div>
         </div>
       )}
       {answer.method.length > 0 && (

@@ -3,6 +3,7 @@ import { lastNDays, weekStats } from './analytics';
 import type { AnnotatedTrade } from './rules';
 import type { Rules } from './types';
 import { money, pct, profitFactorText } from './format';
+import { NO_CHANGE, simulateWhatIf } from './whatIf';
 
 export interface AssistantAnswer {
   title: string;
@@ -11,6 +12,135 @@ export interface AssistantAnswer {
   evidence: Array<{ label: string; value: string }>;
   method: string[];
   followUps: string[];
+  /** Trade IDs the answer is built from (most relevant first). */
+  citations?: string[];
+  /** What produced the answer: rule engine, statistics, model or a scenario replay. */
+  basis?: 'rule' | 'statistical' | 'model' | 'scenario';
+}
+
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  if (!s.length) return 0;
+  return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+};
+
+function hoursAnswer(analytics: Analytics): AssistantAnswer {
+  const hours = [...analytics.hours].sort((a, b) => a.net - b.net);
+  const worst = hours[0];
+  const best = hours[hours.length - 1];
+  const worstTrades = analytics.all.filter((t) => `${Number(t.date.slice(11, 13))}:00` === worst.key);
+  return {
+    title: `${worst.key}–${Number(worst.key.split(':')[0]) + 1}:00 is your weakest hour`,
+    paragraphs: [
+      `Trades entered between ${worst.key} and the next hour netted ${money(worst.net)} over ${worst.count} trades (${pct(worst.winRate)} win rate). Your strongest hour was ${best.key} with ${money(best.net)} over ${best.count} trades.`,
+      'Hour-of-day effects mix market conditions with your own state; one bad session can dominate a small bucket. Check the count before acting.',
+    ],
+    bullets: hours.map((h) => `${h.key} — ${money(h.net)} · ${h.count} trades · ${pct(h.winRate)} win`),
+    evidence: [
+      { label: 'Weakest hour', value: worst.key },
+      { label: 'Trades in it', value: String(worst.count) },
+    ],
+    method: ['Grouped trades by entry hour (local time)', 'Summed net P&L after charges per hour'],
+    followUps: ['What happens after a loss?', 'Which trades had the highest charges?', 'What should I focus on next week?'],
+    citations: worstTrades.sort((a, b) => a.net - b.net).slice(0, 6).map((t) => t.id),
+    basis: 'statistical',
+  };
+}
+
+function postLossAnswer(analytics: Analytics): AssistantAnswer {
+  const after: AnnotatedTrade[] = [];
+  const others: AnnotatedTrade[] = [];
+  analytics.all.forEach((t, i) => {
+    const prev = analytics.all.slice(0, i).reverse().find((p) => p.day === t.day);
+    const prevExit = prev ? new Date(prev.date).getTime() + prev.durationMin * 60000 : 0;
+    const gap = prev ? (new Date(t.date).getTime() - prevExit) / 60000 : Infinity;
+    if (prev && prev.net < 0 && gap >= 0 && gap <= 30) after.push(t);
+    else others.push(t);
+  });
+  if (after.length === 0) {
+    return { ...fallback(analytics), title: 'No entries within 30 minutes of a losing exit', basis: 'statistical' };
+  }
+  const rA = median(after.map((t) => t.plannedRisk));
+  const rB = median(others.map((t) => t.plannedRisk));
+  const nA = after.reduce((s, t) => s + t.net, 0) / after.length;
+  const nB = others.reduce((s, t) => s + t.net, 0) / Math.max(1, others.length);
+  return {
+    title: `${after.length} trades were entered within 30 minutes of a losing exit`,
+    paragraphs: [
+      `Median planned risk on those entries was ${money(rA)} versus ${money(rB)} on all other trades (${rB ? `${((rA / rB - 1) * 100).toFixed(0)}%` : 'n/a'}). Average net was ${money(nA)} versus ${money(nB)}.`,
+      'This is a sequence pattern measured from timestamps and sizes. It does not establish revenge, tilt or any emotion; it shows what the record contains.',
+    ],
+    bullets: [
+      `Post-loss entries: ${after.length} of ${analytics.all.length}`,
+      `Median risk: ${money(rA)} vs ${money(rB)}`,
+      `Average net: ${money(nA)} vs ${money(nB)}`,
+    ],
+    evidence: [
+      { label: 'Window', value: '≤ 30 min after a losing exit, same day' },
+      { label: 'Sample', value: `${after.length} vs ${others.length}` },
+    ],
+    method: ['Found the previous same-day trade for each entry', 'Kept entries within 30 minutes of a losing exit', 'Compared median planned risk and mean net P&L'],
+    followUps: ['What would a 30-minute cooldown have changed?', 'What is my worst habit?', 'Which hour is weakest?'],
+    citations: after.slice(-6).map((t) => t.id),
+    basis: 'statistical',
+  };
+}
+
+function chargesTradesAnswer(analytics: Analytics): AssistantAnswer {
+  const top = [...analytics.all].sort((a, b) => b.costs - a.costs).slice(0, 6);
+  const total = analytics.summary.costs;
+  return {
+    title: `Your six most expensive trades cost ${money(top.reduce((s, t) => s + t.costs, 0))} in charges`,
+    paragraphs: [
+      `Total charges across ${analytics.all.length} trades: ${money(total)}, or ${pct(analytics.summary.gross !== 0 ? (total / Math.abs(analytics.summary.gross)) * 100 : 0)} of gross P&L. Futures STT is charged on the full sell value and is usually the largest component.`,
+      'Charges come from the published NSE schedule unless your import reported them. Reconcile with your contract note.',
+    ],
+    bullets: top.map((t) => `${t.id} · ${t.symbol} · ${money(t.costs)} on gross ${money(t.grossPnl)}`),
+    evidence: [{ label: 'Total charges', value: money(total) }],
+    method: ['Sorted trades by recorded charges', 'Compared total charges with gross P&L'],
+    followUps: ['How much are costs costing me?', 'Am I overtrading?', 'What should I focus on next week?'],
+    citations: top.map((t) => t.id),
+    basis: 'statistical',
+  };
+}
+
+function violatedAnswer(analytics: Analytics): AssistantAnswer {
+  const byCount = [...analytics.rules].sort((a, b) => b.count - a.count);
+  const top = byCount[0];
+  if (!top) return { ...fallback(analytics), title: 'No rule has been broken in this journal' };
+  const hits = analytics.all.filter((t) => t.breachIds.includes(top.rule));
+  return {
+    title: `“${top.label}” is the rule you break most often`,
+    paragraphs: [
+      `${top.count} trades breached it (${pct((top.count / analytics.all.length) * 100)} of all trades). Average net on those trades was ${money(top.avgPnl)} versus ${money(top.compliantAvg)} where it held.`,
+      'Frequency and cost are different questions: the most frequent breach is not always the most expensive one. Ask “What is my worst habit?” for the cost view.',
+    ],
+    bullets: byCount.slice(0, 5).map((r) => `${r.label} — ${r.count} trades · avg ${money(r.avgPnl)}`),
+    evidence: [{ label: 'Rule', value: top.label }, { label: 'Breaches', value: String(top.count) }],
+    method: ['Counted rule-engine breaches per rule', 'Compared average net with trades where the rule held'],
+    followUps: ['What is my worst habit?', 'What happens after a loss?', 'What should I focus on next week?'],
+    citations: hits.slice(-6).map((t) => t.id),
+    basis: 'rule',
+  };
+}
+
+function scenarioAnswer(analytics: Analytics, rules: Rules): AssistantAnswer {
+  const w = { ...NO_CHANGE, maxTradesPerDay: 2, dailyLossCapPct: 1.5, cooldownMin: 30 };
+  const r = simulateWhatIf(analytics.all, rules.capital, w).summary;
+  const skippedIds = simulateWhatIf(analytics.all, rules.capital, w).rows.filter((x) => x.action === 'skipped').map((x) => x.id);
+  return {
+    title: `A strict session rule would have changed net P&L by ${money(r.delta)}`,
+    paragraphs: [
+      `Replaying your journal with 2 trades a day, a 1.5% daily loss cap and a 30-minute cooldown skips ${r.skipped} trades: ${r.avoidedLosers} losers (${money(r.avoidedLoss)}) and ${r.missedWinners} winners (${money(r.missedProfit)}). Max drawdown moves from ${pct(r.originalMaxDDPct)} to ${pct(r.newMaxDDPct)}.`,
+      'This is a mechanical filter over recorded trades, not a counterfactual: you might have traded differently with the rule in place. Use Scenario Lab to change each rule.',
+    ],
+    bullets: [`Net as traded ${money(r.originalNet)}`, `Net with rules ${money(r.newNet)}`, `Charges ${money(r.originalCosts)} → ${money(r.newCosts)}`],
+    evidence: [{ label: 'Scenario', value: '2/day · 1.5% cap · 30-min cooldown' }],
+    method: ['Replayed trades chronologically', 'Skipped trades after each rule triggered', 'Recomputed P&L, drawdown and charges'],
+    followUps: ['What happens after a loss?', 'Which rule do I break most?', 'What should I focus on next week?'],
+    citations: skippedIds.slice(0, 6),
+    basis: 'scenario',
+  };
 }
 
 const fmtGroup = (g: GroupStat) =>
@@ -241,6 +371,11 @@ export function answerQuestion(question: string, analytics: Analytics, rules: Ru
       followUps: ['Open import'],
     };
   }
+  if (/hour|time of day|timing|when do i/.test(q)) return hoursAnswer(analytics);
+  if (/after (a )?loss|post-loss|tilt|revenge|cooldown|cool-down/.test(q)) return /cooldown|cool-down|what would/.test(q) ? scenarioAnswer(analytics, rules) : postLossAnswer(analytics);
+  if (/highest charge|most expensive|expensive trade|biggest charge/.test(q)) return chargesTradesAnswer(analytics);
+  if (/most (often|violated|broken)|break most|violate/.test(q)) return violatedAnswer(analytics);
+  if (/scenario|what if|strict|simulate/.test(q)) return scenarioAnswer(analytics, rules);
   if (/why.*(los|money)|losing|loss(es)?\b|red/.test(q) && !/stop/.test(q)) {
     return ruleCost(analytics);
   }
@@ -284,4 +419,9 @@ export const SUGGESTED_QUESTIONS = [
   'Is my position sizing safe?',
   'How was my last 7 days?',
   'What should I focus on next week?',
+  'Which hour is weakest?',
+  'What happens after a loss?',
+  'Which trades had the highest charges?',
+  'Which rule do I break most?',
+  'What would a 30-minute cooldown have changed?',
 ];

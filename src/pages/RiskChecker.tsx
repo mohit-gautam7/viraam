@@ -12,6 +12,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { dateShort, money, num, pct } from '../lib/format';
+import { roundTripCharges } from '../lib/charges';
+import type { Segment } from '../lib/types';
 import { cn } from '../lib/cn';
 import { useAnalytics } from '../hooks/useAnalytics';
 import { useStore } from '../store/useStore';
@@ -25,11 +27,14 @@ interface Check {
   detail: string;
 }
 
-const INSTRUMENTS = [
-  { label: 'NIFTY options / futures', lot: 75 },
-  { label: 'BANKNIFTY options / futures', lot: 35 },
-  { label: 'Stock options', lot: 500 },
-  { label: 'Equity intraday', lot: 1 },
+const INSTRUMENTS: { label: string; lot: number; segment: Segment }[] = [
+  { label: 'NIFTY futures', lot: 75, segment: 'Index Futures' },
+  { label: 'NIFTY options (premium)', lot: 75, segment: 'Index Options' },
+  { label: 'BANKNIFTY futures', lot: 35, segment: 'Index Futures' },
+  { label: 'BANKNIFTY options (premium)', lot: 35, segment: 'Index Options' },
+  { label: 'Stock options (premium)', lot: 500, segment: 'Stock Options' },
+  { label: 'Equity intraday', lot: 1, segment: 'Equity Intraday' },
+  { label: 'Equity delivery', lot: 1, segment: 'Equity Delivery' },
 ];
 
 export default function RiskChecker() {
@@ -44,7 +49,8 @@ export default function RiskChecker() {
   const [riskPct, setRiskPct] = useState(String(rules.riskPerTradePct));
   const [copied, setCopied] = useState(false);
 
-  const lot = INSTRUMENTS.find((i) => i.label === instrument)?.lot ?? 1;
+  const inst = INSTRUMENTS.find((i) => i.label === instrument) ?? INSTRUMENTS[0];
+  const lot = inst.lot;
   const entryN = Number(entry);
   const stopN = Number(stop);
   const targetN = Number(target);
@@ -276,6 +282,18 @@ export default function RiskChecker() {
                 <KeyValue label="Position size" value={`${num(units)} units · ${lot}-lot`} />
                 <KeyValue label="Position value" value={money(positionValue)} />
                 <KeyValue label="Planned risk" value={`${money(plannedRisk)} · ${pct(actualRiskPct, 2)}`} />
+                {units > 0 && validPrices && (() => {
+                  const today = new Date().toISOString().slice(0, 10);
+                  const atStop = roundTripCharges(inst.segment, entryN, stopN, units, direction, today);
+                  const atTarget = roundTripCharges(inst.segment, entryN, targetN, units, direction, today);
+                  const reward = Math.abs(targetN - entryN) * units;
+                  return (
+                    <>
+                      <KeyValue label="Charges if stopped" value={`${money(atStop.total, true)} → risk incl. charges ${money(plannedRisk + atStop.total)}`} />
+                      <KeyValue label="Charges at target" value={`${money(atTarget.total, true)} · ${pct(reward > 0 ? (atTarget.total / reward) * 100 : 0, 1)} of reward`} />
+                    </>
+                  );
+                })()}
                 <KeyValue label="Reward / risk" value={`${rr.toFixed(2)} : 1`} />
                 <KeyValue label="Session context" value={`${dateShort(sessionDay)} · ${money(sessionNet)} day P&L`} />
               </div>
