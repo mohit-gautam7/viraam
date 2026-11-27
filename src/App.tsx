@@ -12,6 +12,7 @@ const Behaviour = lazy(() => import('./pages/Behaviour'));
 const Assistant = lazy(() => import('./pages/Assistant'));
 const Journal = lazy(() => import('./pages/Journal'));
 const ScenarioLab = lazy(() => import('./pages/ScenarioLab'));
+const Replay = lazy(() => import('./pages/Replay'));
 const WeeklyReview = lazy(() => import('./pages/WeeklyReview'));
 const Methodology = lazy(() => import('./pages/Methodology'));
 const MarketContext = lazy(() => import('./pages/MarketContext'));
@@ -36,10 +37,15 @@ export default function App() {
   const location = useLocation();
   const loadDemo = useStore((s) => s.loadDemo);
   const reducedMotion = useStore((s) => s.reducedMotion);
+  const theme = useStore((s) => s.theme);
 
   useEffect(() => {
     document.documentElement.classList.toggle('reduce-motion', reducedMotion);
   }, [reducedMotion]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -62,6 +68,7 @@ export default function App() {
           <Route path="assistant" element={<Assistant />} />
           <Route path="journal" element={<Journal />} />
           <Route path="scenario" element={<ScenarioLab />} />
+          <Route path="replay" element={<Replay />} />
           <Route path="review" element={<WeeklyReview />} />
           <Route path="methodology" element={<Methodology />} />
           <Route path="market" element={<MarketContext />} />

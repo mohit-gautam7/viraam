@@ -10,6 +10,10 @@ import {
   LayoutDashboard,
   Lock,
   Menu,
+  Moon,
+  PlayCircle,
+  Search,
+  Sun,
   NotebookPen,
   Settings,
   ShieldCheck,
@@ -17,7 +21,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { annotateTrades } from '../lib/rules';
 import { computeAnalytics, lastNDays } from '../lib/analytics';
@@ -27,23 +31,26 @@ import { useStore } from '../store/useStore';
 import { Badge } from './ui';
 import { Logo } from './Logo';
 import { Onboarding } from './Onboarding';
+import { CommandPalette } from './CommandPalette';
 
 const NAV = [
   {
     group: 'Workspace',
     items: [
-      { to: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { to: '/app/risk-check', label: 'Risk check', icon: ShieldCheck },
-      { to: '/app/behaviour', label: 'Behaviour', icon: Activity },
-      { to: '/app/assistant', label: 'AI assistant', icon: Bot, badge: 'Local' },
-      { to: '/app/journal', label: 'Journal', icon: NotebookPen },
+      { to: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard, simple: true },
+      { to: '/app/import', label: 'Import & reconcile', icon: Upload, simple: true },
+      { to: '/app/risk-check', label: 'Risk check', icon: ShieldCheck, simple: true },
+      { to: '/app/behaviour', label: 'Behaviour & ML', icon: Activity },
+      { to: '/app/replay', label: 'Replay', icon: PlayCircle },
+      { to: '/app/assistant', label: 'Assistant', icon: Bot, badge: 'Local' },
+      { to: '/app/journal', label: 'Journal', icon: NotebookPen, simple: true },
     ],
   },
   {
     group: 'Improve',
     items: [
       { to: '/app/scenario', label: 'Scenario lab', icon: FlaskConical },
-      { to: '/app/review', label: 'Weekly review', icon: CalendarCheck },
+      { to: '/app/review', label: 'Weekly review', icon: CalendarCheck, simple: true },
       { to: '/app/methodology', label: 'Methodology', icon: BarChart3 },
       { to: '/app/market', label: 'Market context', icon: TrendingUp },
     ],
@@ -54,7 +61,8 @@ const TITLES: Record<string, { title: string; sub: string }> = {
   '/app/dashboard': { title: 'Dashboard', sub: 'The week in evidence, not vibes.' },
   '/app/risk-check': { title: 'Risk check', sub: 'Check the trade against your rules before you click.' },
   '/app/behaviour': { title: 'Behaviour analytics', sub: 'Where discipline breaks — and what it costs.' },
-  '/app/assistant': { title: 'AI assistant', sub: 'Deterministic answers from your own trades.' },
+  '/app/replay': { title: 'Replay & evidence', sub: 'Step through a session, trade by trade, with no future data.' },
+  '/app/assistant': { title: 'Assistant', sub: 'Deterministic answers from your own trades, with citations.' },
   '/app/journal': { title: 'Trade journal', sub: 'Every decision, with the context that produced it.' },
   '/app/scenario': { title: 'Scenario lab', sub: 'Stress-test your edge before the market does.' },
   '/app/review': { title: 'Weekly review', sub: 'One week. One lesson. One change.' },
@@ -71,6 +79,15 @@ export function AppShell() {
   const trades = useStore((s) => s.trades);
   const profile = useStore((s) => s.profile);
   const demoMode = useStore((s) => s.demoMode);
+  const mode = useStore((s) => s.mode);
+  const setMode = useStore((s) => s.setMode);
+  const theme = useStore((s) => s.theme);
+  const setTheme = useStore((s) => s.setTheme);
+  const nav = useMemo(
+    () => NAV.map((g) => ({ ...g, items: g.items.filter((i) => mode === 'advanced' || ('simple' in i && i.simple)) })).filter((g) => g.items.length > 0),
+    [mode],
+  );
+  const routes = useMemo(() => [...NAV.flatMap((g) => g.items.map((i) => ({ to: i.to, label: i.label }))), { to: '/app/settings', label: 'Settings & privacy' }], []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -120,7 +137,7 @@ export function AppShell() {
       </div>
 
       <nav className="mt-5 flex-1 overflow-y-auto px-3 pb-4 scroll-thin" aria-label="Main navigation">
-        {NAV.map((group) => (
+        {nav.map((group) => (
           <div key={group.group} className="mb-5">
             <div className="px-3 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-snow/30">{group.group}</div>
             <div className="space-y-0.5">
@@ -218,10 +235,36 @@ export function AppShell() {
               </div>
               <p className="hidden truncate text-[11px] text-ink-500 sm:block">{meta.sub}</p>
             </div>
-            <div className="hidden items-center gap-2 rounded-full border border-paper-line bg-paper-card px-3 py-1.5 text-[10px] font-medium text-ink-500 md:flex">
-              <Lock className="h-3 w-3 text-teal-600" />
-              On-device · {dateWithYear(new Date().toISOString())}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('viraam:palette'))}
+              className="hidden h-9 items-center gap-2 rounded-full border border-paper-line bg-paper-card px-3 text-[11px] text-ink-500 transition hover:text-ink-900 md:flex"
+              aria-label="Open command palette"
+            >
+              <Search className="h-3.5 w-3.5" /> Search <span className="kbd">Ctrl K</span>
+            </button>
+            <div className="hidden rounded-full border border-paper-line bg-paper-card p-0.5 sm:flex" role="group" aria-label="Interface mode">
+              {(['simple', 'advanced'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMode(m)}
+                  aria-pressed={mode === m}
+                  className={cn('rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize transition', mode === m ? 'bg-ink-900 text-paper' : 'text-ink-500 hover:text-ink-900')}
+                >
+                  {m}
+                </button>
+              ))}
             </div>
+            <button
+              type="button"
+              onClick={() => setTheme(theme === 'night' ? 'paper' : 'night')}
+              className="grid h-9 w-9 place-items-center rounded-full border border-paper-line bg-paper-card text-ink-600 transition hover:text-ink-900"
+              aria-label={theme === 'night' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={`On-device · ${dateWithYear(new Date().toISOString())}`}
+            >
+              {theme === 'night' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
             <Link to="/app/risk-check" className="btn-rust !px-4 !py-2 text-xs">
               <ShieldCheck className="h-4 w-4" />
               <span className="hidden sm:inline">Check a trade</span>
@@ -229,12 +272,12 @@ export function AppShell() {
             </Link>
           </div>
           {demoMode && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rust-200/50 bg-rust-50/70 px-4 py-2 text-[11px] text-rust-800 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rust-200/50 bg-rust-50/70 px-4 py-2 text-[11px] text-rust-700 sm:px-6 lg:px-8">
               <span className="flex items-center gap-1.5">
                 <Database className="h-3 w-3" />
                 You are exploring a synthetic 90-day journal. No real trader data is shown.
               </span>
-              <Link to="/app/import" className="font-semibold underline decoration-rust-300 underline-offset-2 hover:text-rust-900">
+              <Link to="/app/import" className="font-semibold underline decoration-rust-300 underline-offset-2 hover:text-rust-600">
                 Use my own data →
               </Link>
             </div>
@@ -242,7 +285,17 @@ export function AppShell() {
         </header>
 
         <main id="main" className="mx-auto w-full max-w-[1320px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <Outlet />
+          <Suspense
+            fallback={
+              <div className="space-y-4" aria-busy="true" aria-label="Loading">
+                <div className="h-8 w-64 animate-pulseSoft rounded-lg bg-paper-deep" />
+                <div className="grid gap-4 md:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="h-28 animate-pulseSoft rounded-2xl bg-paper-deep/70" />)}</div>
+                <div className="h-72 animate-pulseSoft rounded-2xl bg-paper-deep/60" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
         <footer className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center justify-between gap-2 border-t border-paper-line px-4 py-6 text-[10px] text-ink-500 sm:px-6 lg:px-8">
           <span>Viraam is a decision-support prototype. It does not execute trades, hold funds, or provide investment advice.</span>
@@ -255,6 +308,7 @@ export function AppShell() {
         </footer>
       </div>
       <Onboarding />
+      <CommandPalette routes={routes} />
     </div>
   );
 }

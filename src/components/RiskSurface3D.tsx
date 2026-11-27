@@ -21,7 +21,7 @@ export interface SurfaceProps {
 
 const W = 4;
 const D = 3;
-const H = 2.2;
+const H = 2.4;
 
 // Perceptually ordered ramp: deep violet → blue → teal → emerald → lime → amber (viridis-like).
 const RAMP = ['#3b1f6e', '#2c4f8a', '#1f7f8c', '#2fae7a', '#9bd35a', '#f2c26b'].map((c) => new THREE.Color(c));
@@ -54,7 +54,7 @@ function Surface({ risks, vols, z, current, zLabel = 'Median max drawdown', ambi
     for (let j = 0; j < ny; j += 1) {
       for (let i = 0; i < nx; i += 1) {
         const v = z[j][i];
-        pos.push((i / (nx - 1) - 0.5) * W, (v / zMax) * H, (j / (ny - 1) - 0.5) * D);
+        pos.push((i / (nx - 1) - 0.5) * W, (v / zMax) * H, (0.5 - j / (ny - 1)) * D);
         const c = ramp(v / zMax);
         col.push(c.r, c.g, c.b);
       }
@@ -72,12 +72,12 @@ function Surface({ risks, vols, z, current, zLabel = 'Median max drawdown', ambi
     return g;
   }, [nx, ny, z, zMax]);
 
-  const at = (i: number, j: number, lift = 0) => new THREE.Vector3((i / (nx - 1) - 0.5) * W, (z[j][i] / zMax) * H + lift, (j / (ny - 1) - 0.5) * D);
+  const at = (i: number, j: number, lift = 0) => new THREE.Vector3((i / (nx - 1) - 0.5) * W, (z[j][i] / zMax) * H + lift, (0.5 - j / (ny - 1)) * D);
   const onMove = (e: ThreeEvent<PointerEvent>) => {
     if (ambient) return;
     e.stopPropagation();
     const i = Math.max(0, Math.min(nx - 1, Math.round((e.point.x / W + 0.5) * (nx - 1))));
-    const j = Math.max(0, Math.min(ny - 1, Math.round((e.point.z / D + 0.5) * (ny - 1))));
+    const j = Math.max(0, Math.min(ny - 1, Math.round((0.5 - e.point.z / D) * (ny - 1))));
     setHover({ i, j, p: at(i, j) });
   };
 
@@ -124,7 +124,7 @@ function Surface({ risks, vols, z, current, zLabel = 'Median max drawdown', ambi
         ) : null,
       )}
       {vols.map((v, j) => (
-        <Html key={`v${v}`} position={[W / 2 + 0.32, -0.05, (j / (ny - 1) - 0.5) * D]} center>
+        <Html key={`v${v}`} position={[W / 2 + 0.32, -0.05, (0.5 - j / (ny - 1)) * D]} center>
           <span className={tick}>{v}×</span>
         </Html>
       ))}
@@ -145,7 +145,7 @@ function Surface({ risks, vols, z, current, zLabel = 'Median max drawdown', ambi
           </div>
         </Html>
       )}
-      <OrbitControls enablePan={false} minDistance={4} maxDistance={11} maxPolarAngle={Math.PI / 2.05} makeDefault />
+      <OrbitControls enablePan={false} minDistance={4} maxDistance={11} maxPolarAngle={Math.PI / 2.05} target={[0, 0.7, 0]} makeDefault />
     </>
   );
 }
@@ -155,7 +155,8 @@ export default function RiskSurface3D(props: SurfaceProps) {
     <Canvas
       frameloop={props.paused ? 'demand' : props.ambient ? 'always' : 'demand'}
       dpr={[1, 1.5]}
-      camera={{ position: props.ambient ? [4.2, 3.4, 4.6] : [4.6, 3.6, 5.2], fov: 40 }}
+      camera={{ position: props.ambient ? [-4.4, 4.0, 6.4] : [-4.8, 4.2, 6.6], fov: 38 }}
+      onCreated={({ camera }) => camera.lookAt(0, 0.7, 0)}
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
       aria-label={`3D surface of ${props.zLabel ?? 'median max drawdown'} by risk per trade and volatility`}
     >

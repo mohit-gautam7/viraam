@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root,
-:root[data-theme='night'] {
+[data-theme='night'] {
   --ink-950: 5 8 11;
   --ink-900: 233 239 243;
   --ink-800: 211 220 227;
@@ -50,7 +50,7 @@
   color-scheme: dark;
 }
 
-:root[data-theme='paper'] {
+[data-theme='paper'] {
   --ink-950: 11 15 20;
   --ink-900: 18 24 32;
   --ink-800: 27 36 48;
