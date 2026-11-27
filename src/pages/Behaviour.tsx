@@ -102,7 +102,7 @@ function EvidenceTable({ view }: { view: Analytics }) {
 }
 
 export default function Behaviour() {
-  const { analytics } = useAnalytics();
+  const { analytics, rules } = useAnalytics();
   const [period, setPeriod] = useState<Period>('90');
 
   const view = useMemo(() => {
