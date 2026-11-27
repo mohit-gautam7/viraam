@@ -127,3 +127,75 @@ Grouped by theme. Quotes are short and attributed to the public post; full text 
 - No deployment URL exists yet.
 - No trademark search was performed; "Viraam" is a working name.
 - No broker OAuth or real-money data was used; the demo is synthetic and labelled `SYNTHETIC DEMO`.
+
+---
+
+## Update 2026-11-28
+
+Scope: new user-discussion verification, competitor re-pricing and a direct read of the two SEBI August 2026 studies. Details live in `USER_PAIN_POINTS.md` (new) and `COMPETITORS.md` (revised). Nothing above this line was edited.
+
+### A. User discussions newly verified
+
+- **35 new distinct discussions** (N1–N35 in `USER_PAIN_POINTS.md`), plus R6 re-verified (N36). Total corpus with §3: **70 discussions**. (§3's heading says 24, but it lists 35 rows.)
+- **Method.** Reddit blocks direct fetches from this environment (403 / login wall), so each Reddit thread was verified through the Arctic Shift Reddit archive API (post id, title, body, UTC date, comments). TradingQnA threads were verified through its public Discourse JSON. Scores are archive snapshots.
+- All five seed URLs from the brief exist and were read: 1k0xdas (r/Daytrading, 2025-04-16), 1gw2nf5 (r/RealDayTrading, 2024-11-21), 1p6dfyn (r/RealDayTrading, 2025-11-25), 1mryjun (r/options, 2025-08-16), 1sg1jar (r/Trading, 2026-04-08).
+- **Not verified:** Trustpilot (403), G2, Product Hunt, Play Store reviews; r/IndiaAlgoTrading search (API 422). None are cited.
+- **Most important new finding (TradingQnA 183717, Jul 2025):** Zerodha says it had a journal feature and removed it for "extremely low usage". Treat this as a demand risk. Viraam has to deliver value from the CSV alone, with no typing.
+- **Correction to §3 labels:** R2–R4 are tradingqna.com threads, not "r/TradingQnA".
+
+### B. Competitor changes (verified 2026-11-28 on vendor pages)
+
+- **TradeZella:** two tiers only, Essential $35 and Pro $59 per month ($315 / $531 per year). The $99 tier listed on 27 Nov is **not on the pricing page**. AI is metered (500 / 1,500 credits). Black Friday is 51% off the first year.
+- **TradesViz** (Wayback 2026-11-11; the live site refused connection): Basic $0, Pro $19.99, Platinum $29.99. It **now has "Trading Rules & Goals"** (6 rules on Pro; 30 rules / 57 conditions on Platinum), plan-adherence checks and an NSE options backtester, so the 27 Nov claim "no behaviour-rule engine" was wrong.
+- **Edgewonk:** $197/yr or $35/mo; 14-day 100% refund (new); BF26 code for 25% off.
+- **Tradervue:** Silver $29.95, **Gold $49.95** (newly recorded); a free plan exists.
+- **TraderSync** (Wayback 2026-11-07): Pro $29.95, Premium $49.95, Elite $79.95; 7-day trial; **no free plan seen**, contrary to the 27 Nov doc.
+- **TradeDiary:** "from ₹250/month billed yearly"; now advertises an AI coach, replay and AI-tested rules.
+- **New Indian entrant to watch:** Tradlyt claims a behavioural audit of 10 mistakes with rupee cost and Zerodha integration (forum claim, unverified). This is the closest positioning to Viraam. Also note **tradeslens.in**, a name similar to this repo's "TradeLens-AI".
+- **Charges ground truth (Zerodha /charges, 28 Nov 2026):** options STT 0.15% sell on premium; futures STT 0.05% sell; NSE transaction charges 0.03553% (options, on premium) and 0.00183% (futures); SEBI ₹10/crore; stamp 0.003% (options) and 0.002% (futures) on buy; GST 18%. Upstox labels its STT table "from 1st April 2026" and its transaction charges "from 1st March 2026", which confirms that charges must be date-versioned.
+- **Could not verify:** Sensibull, TradeTalez, Tradlyt and ASTRA pricing (JS-only pages); Trustpilot ratings.
+
+### C. SEBI August 2026 studies (read in full from the PDFs)
+
+Both pages exist and are dated **20 Aug 2026**. Each page embeds a PDF:
+- Profitability study: https://www.sebi.gov.in/reports-and-statistics/research/aug-2026/study-profitability-of-individual-traders-in-the-equity-derivatives-segment-fy25-fy26-_103835.html (PDF: https://www.sebi.gov.in/sebi_data/attachdocs/aug-2026/1787233506209.pdf, 91 pp.)
+- Trading-behaviour study: https://www.sebi.gov.in/reports-and-statistics/research/aug-2026/study-trading-behaviour-of-individual-traders-in-the-equity-derivatives-segment-fy25-fy26-_103836.html (PDF: https://www.sebi.gov.in/sebi_data/attachdocs/aug-2026/1787233601328.pdf, 53 pp.)
+
+Authors: P. Patankar and Dr P. K. Rath, SEBI Department of Economic and Policy Analysis II.
+
+**C1. Profitability study — data and definitions**
+- *Data:* exchange and clearing data for the entire EDS population (P&L for FY25–FY26; market trends for FY22–FY26). Client-level data come from the **top 15 brokers**, which cover about 90% of individual traders (78.60 lakh of 87.71 lakh in FY26; 98.10 lakh of 106.30 lakh in FY25).
+- *Individual traders* include resident individuals, HUFs, NRIs, sole proprietorships and PMS individual investors.
+- *Gross P&L* is realised P&L on squared-off positions. It excludes physical-delivery positions and positions still open at period end. *Net P&L* is gross P&L minus transaction costs. From §6 onward, "profits" means net.
+- The study notes that full-population losses may be about 1.11 times the reported figures, assuming the uncovered 10% behave similarly.
+
+**C2. Profitability study — headline figures**
+- Active individual EDS traders fell 18%, from 106.2 lakh (FY25) to 87.5 lakh (FY26). The population table uses 106.30 / 87.71 lakh. New entrants fell to 20.8 lakh, from 34.3 lakh. About 46 lakh FY25 traders did not trade in FY26.
+- Aggregate net loss of individuals was ₹91,685 crore in FY26 and ₹1,11,788 crore in FY25 (revised after the broker sample grew from 13 to 15). FY22–FY26 cumulative: about ₹3.85 lakh crore.
+- Loss-makers were **87.7%** in FY26 (90.9% in FY25) on a net basis, and **82.1%** on a gross basis in FY26. The study cautions that the FY26 improvement coincides with a 20% fall in active traders.
+- **Average loss per person** rose from ₹1.13 lakh to ₹1.17 lakh. **Average loss per loss-maker** was **₹1.47 lakh**, against an average profit of ₹1.22 lakh per profit-maker.
+- About 23% of traders account for nearly 90% of losses. Options account for 92% of aggregate individual losses. 99.3% traded options; 93% traded only options.
+- Age: 43% of FY26 traders were under 30, and 89% of them were loss-makers (81% for those over 60). About three-quarters declared income under ₹5 lakh. That group accounted for 43% of turnover and 53% of losses, and 88% of them lost.
+- Expiry concentration in index options: in FY25, 70% of turnover was on expiry day (0DTE), 80% within one day and 98% within a week. In FY26 these were 59%, 75% and 97%.
+- **Transaction costs:** about ₹25,000 crore in each of FY25 and FY26. STT paid by individuals rose from ₹4,920 crore to ₹6,645 crore (+35%). STT's share of costs rose from 13% (FY22) to 27% (FY26), while brokerage fell from 52% to 44%. Costs turned **5.3 lakh (FY25) and 4.4 lakh (FY26)** gross-profitable traders into net loss-makers.
+- Portfolio: 35% of 122.6 lakh FY25–26 traders had no equity portfolio. Those with portfolios under ₹1 lakh (78%) made 51% of turnover and 70% of losses.
+- *Limitations stated:* gross figures ignore costs and open positions. Income findings cover only 55% of FY26 traders. The study says the post-Nov-2024 analysis "does not establish a causal relationship".
+
+**C3. Trading-behaviour study — data and definitions**
+- *Data:* the same top-15-broker client-level P&L (quarterly, FY25–FY26, about 90% coverage), plus a **random sample of 5,050 traders** with daily peak-margin and settlement data from NCL/BSECL. The sample is used *only* for strategy classification and returns on capital. It had 88.1% loss-makers against 87.7% in the population.
+- *Definitions:* "Only Options Buyers" bought first on all trading days. "Majorly Options Sellers" sold first on 50% or more of days. Capital employed is proxied by daily peak margin.
+- *Limitations stated:* sampling variability (about ±1.4 pp margin of error at 95% for a proportion near 50%); smaller sub-groups are imprecise; classification may miss strategy changes; peak margin is a proxy; findings are descriptive and associational, not causal.
+
+**C4. Trading-behaviour study — headline figures**
+- 93% "Only Options Buyers" and 4% "Majorly Options Buyers" in FY26. Option buyers had about 90% loss-makers. "Majorly Options Sellers" had 44% loss-makers but an average loss per loss-maker of about ₹51.7 lakh. *(These figures come from the 5,050 sample and are indicative.)*
+- 77% of traders used peak margin under ₹1 lakh and accounted for 8% of turnover and 14% of losses.
+- Experience does not help: loss-maker share rises from about 91% (first-year traders) to over 95% (four or more consecutive years). Traders active more than 100 days were 42% of traders, 94% of turnover and 87% of losses.
+- **Asymmetry:** 85% of client-quarters were loss-making. Median losing quarter was ₹10,525 against a median winning quarter of ₹4,366. 78.7% of traders with both kinds of quarter lost more per losing quarter than they gained per winning quarter.
+- **Persistence:** **90–92% of traders who lost in each of the preceding two *years* lost again in the next year.** Among traders active FY22–FY26, only 0.5% were profitable every year and 65.6% lost every year. Only about 57% of the FY25 cohort traded in FY26.
+- **Exits:** 86–89% of traders who stopped trading had a loss in the immediately preceding quarter. Traders with cumulative losses above ₹10 lakh still had about 88% continuation.
+
+**C5. Corrections to §2 of this file** (§2 was not edited; read it with these corrections):
+- §2 row 4 says "Average loss per loss-maker ₹1.17 lakh". SEBI reports ₹1.17 lakh as the average loss **per person** (all traders). The average **per loss-maker** is **₹1.47 lakh**.
+- §2 row 7 (and §1) say "90–92% of traders who lost in a quarter lost again the next quarter". SEBI's 90–92% figure is **year-on-year**, for traders who lost in each of the **two preceding years**. The quarterly statistic SEBI does report is that 85% of client-quarters were loss-making.
+- §2 row 1 says 87.71 lakh "individual" traders. The executive summary gives 87.5 lakh active individuals, and the coverage table gives 87.71 lakh "actual". Cite both, or name the table.
+- Viraam's SEBI-derived claims should cite the PDF URLs above, and should say whether a figure is gross or net and population or sample.
