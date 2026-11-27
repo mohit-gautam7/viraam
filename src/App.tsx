@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { AppShell } from './components/AppShell';
 import { Logo } from './components/Logo';
 import { useStore } from './store/useStore';
 
-const Landing = lazy(() => import('./pages/Landing'));
+// Landing is part of the entry bundle: no second request before first paint on '/'.
+import Landing from './pages/Landing';
+const AppShell = lazy(() => import('./components/AppShell').then((m) => ({ default: m.AppShell })));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const ImportPage = lazy(() => import('./pages/ImportPage'));
 const RiskChecker = lazy(() => import('./pages/RiskChecker'));

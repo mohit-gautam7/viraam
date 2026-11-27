@@ -1,0 +1,112 @@
+{
+  "version": "iforest-1.0.0",
+  "method": "Isolation Forest · 150 trees · ψ=86 · robust scaling · seed 20261128",
+  "n": 144,
+  "split": {
+    "train": 86,
+    "validation": 28,
+    "test": 30,
+    "trainRange": [
+      "2026-08-24",
+      "2026-10-14"
+    ],
+    "testRange": [
+      "2026-11-03",
+      "2026-11-20"
+    ]
+  },
+  "threshold": 0.5735413803945217,
+  "flaggedRate": {
+    "train": 10.465116279069768,
+    "validation": 10.714285714285714,
+    "test": 10
+  },
+  "seedStabilitySpearman": 0.9879069206655413,
+  "flaggedSetJaccardAcross5Seeds": {
+    "min": 0.55,
+    "mean": 0.6306277949776402
+  },
+  "sensitivity": [
+    {
+      "feature": "Minutes since last loss (same day)",
+      "impact": 0.0225
+    },
+    {
+      "feature": "Entry time",
+      "impact": 0.0175
+    },
+    {
+      "feature": "Losing streak before entry (same day)",
+      "impact": 0.0151
+    },
+    {
+      "feature": "Day P&L before entry",
+      "impact": 0.0145
+    },
+    {
+      "feature": "Trade number of the day",
+      "impact": 0.0141
+    },
+    {
+      "feature": "Planned risk",
+      "impact": 0.0138
+    },
+    {
+      "feature": "Risk already taken today",
+      "impact": 0.0124
+    },
+    {
+      "feature": "Minutes since previous trade (same day)",
+      "impact": 0.0099
+    },
+    {
+      "feature": "Risk vs your recent median",
+      "impact": 0.0081
+    }
+  ],
+  "injected": {
+    "count": 8,
+    "recall": 1,
+    "falsePositiveRateOnBaseTestRows": 0.13043478260869565,
+    "meanRankInjected": 6.125,
+    "total": 152
+  },
+  "sampleSize": [
+    {
+      "n": 60,
+      "status": "ok",
+      "flaggedTest": 41.66666666666667,
+      "stability": 0.982772992497916
+    },
+    {
+      "n": 90,
+      "status": "ok",
+      "flaggedTest": 22.22222222222222,
+      "stability": 0.9941391941391942
+    },
+    {
+      "n": 120,
+      "status": "ok",
+      "flaggedTest": 16.666666666666664,
+      "stability": 0.9775609417320648
+    },
+    {
+      "n": 144,
+      "status": "ok",
+      "flaggedTest": 10,
+      "stability": 0.9879069206655413
+    }
+  ],
+  "runtimeMsNode": 60,
+  "features": [
+    "Planned risk (% of capital)",
+    "Risk vs your recent median (× (prior 20 trades))",
+    "Minutes since last loss (same day) (min, capped 240)",
+    "Minutes since previous trade (same day) (min, capped 240)",
+    "Losing streak before entry (same day) (trades)",
+    "Trade number of the day (#)",
+    "Day P&L before entry (R (per-trade risk budget))",
+    "Entry time (hour of day)",
+    "Risk already taken today (× daily loss limit)"
+  ]
+}

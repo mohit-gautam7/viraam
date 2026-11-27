@@ -1,6 +1,5 @@
-import { lazy, useMemo, useState } from 'react';
+import { lazy, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, MotionConfig } from 'motion/react';
 import {
   Activity,
   ArrowRight,
@@ -104,12 +103,28 @@ function Sparkline({ a, b }: { a: number[]; b: number[] }) {
   );
 }
 
-const fade = {
-  initial: { opacity: 0, y: 14 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
-  transition: { duration: 0.32, ease: [0.2, 0.7, 0.2, 1] as const },
-};
+/** Reveal-on-scroll with IntersectionObserver + CSS (no animation library on the landing path). */
+function Reveal({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return setShown(true);
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        setShown(true);
+        io.disconnect();
+      }
+    }, { rootMargin: '-40px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={cn('transition duration-300 ease-out motion-reduce:transition-none', shown ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0', className)}>
+      {children}
+    </div>
+  );
+}
 
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -121,7 +136,14 @@ export default function Landing() {
   const [open, setOpen] = useState(false);
   const reducedMotion = useStore((s) => s.reducedMotion);
   const demo = useMemo(() => annotateTrades(generateDemoTrades(), DEFAULT_RULES), []);
-  const surface = useMemo(() => riskSurface(demo.map((t) => t.r), { risks: RISKS, vols: VOLS, horizon: 200, paths: 60, seed: 7 }), [demo]);
+  const [surface, setSurface] = useState<number[][]>([]);
+  useEffect(() => {
+    // Computed after first paint so the hero text and CTA render immediately.
+    const run = () => setSurface(riskSurface(demo.map((t) => t.r), { risks: RISKS, vols: VOLS, horizon: 200, paths: 60, seed: 7 }));
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 1200 });
+    else setTimeout(run, 200);
+  }, [demo]);
 
   // Interactive preview: a real calculation over the synthetic demo journal.
   const [cap, setCap] = useState(3);
@@ -150,7 +172,6 @@ export default function Landing() {
   }, [demo]);
 
   return (
-    <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>
       <div data-theme="night" className="min-h-screen bg-paper text-ink-900">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink-900 focus:px-4 focus:py-2 focus:text-sm focus:text-paper">
           Skip to content
@@ -252,13 +273,13 @@ export default function Landing() {
                 { value: '₹91,685 cr', label: 'aggregate net loss of individual traders in FY26' },
                 { value: '4.4 lakh', label: 'traders moved from profit to loss once transaction costs were counted' },
               ].map((s) => (
-                <motion.div key={s.value} {...fade} className="py-8 sm:px-6 sm:first:pl-0">
+                <Reveal key={s.value} className="py-8 sm:px-6 sm:first:pl-0">
                   <div className="mono font-display text-[34px] font-semibold tracking-[-0.03em] text-ink-900">{s.value}</div>
                   <p className="mt-2 max-w-xs text-sm leading-6 text-ink-600">{s.label}</p>
                   <a href={SEBI_PROFIT} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-500 hover:text-rust-500">
                     SEBI profitability study, Aug 2026 <ArrowUpRight className="h-3 w-3" />
                   </a>
-                </motion.div>
+                </Reveal>
               ))}
             </div>
           </section>
@@ -266,7 +287,7 @@ export default function Landing() {
           {/* INTERACTIVE PREVIEW */}
           <section id="demo" className="scroll-mt-20 py-20 sm:py-28">
             <div className="mx-auto grid w-full max-w-[1320px] gap-10 px-4 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:px-10">
-              <motion.div {...fade}>
+              <Reveal>
                 <div className="label">Try it here</div>
                 <h2 className="mt-4 text-balance font-display text-[34px] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-[44px]">What if you had stopped earlier?</h2>
                 <p className="mt-5 max-w-md text-[15px] leading-7 text-ink-600">
@@ -290,8 +311,8 @@ export default function Landing() {
                     Stop for the day at a 2% loss ({compactMoney(DEFAULT_RULES.capital * 0.02)})
                   </label>
                 </div>
-              </motion.div>
-              <motion.div {...fade} className="rounded-[28px] border border-paper-line bg-paper-card p-5 shadow-lift sm:p-7">
+              </Reveal>
+              <Reveal className="rounded-[28px] border border-paper-line bg-paper-card p-5 shadow-lift sm:p-7">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="text-sm font-semibold text-ink-900">Original vs. rule-filtered · synthetic demo</div>
                   <div className="flex gap-4 text-[11px] text-ink-500">
@@ -318,24 +339,24 @@ export default function Landing() {
                 <p className="mt-4 text-[11px] leading-5 text-ink-500">
                   Mechanical filter over recorded trades, not proof the rules would have produced this result. Open the app for the trade-level table, Monte Carlo and stress tests.
                 </p>
-              </motion.div>
+              </Reveal>
             </div>
           </section>
 
           {/* HOW IT WORKS */}
           <section id="how" className="scroll-mt-20 border-y border-paper-line bg-paper-soft py-20 sm:py-28">
             <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-8 lg:px-10">
-              <motion.div {...fade} className="max-w-2xl">
+              <Reveal className="max-w-2xl">
                 <div className="label">How it works</div>
                 <h2 className="mt-4 font-display text-[34px] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-[44px]">Import → Understand → Reflect → Simulate → Improve.</h2>
-              </motion.div>
+              </Reveal>
               <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 {STEPS.map((s) => (
-                  <motion.div key={s.n} {...fade} className="rounded-2xl border border-paper-line bg-paper-card p-5 transition duration-200 hover:-translate-y-1 hover:border-rust-300/50">
+                  <Reveal key={s.n} className="rounded-2xl border border-paper-line bg-paper-card p-5 transition duration-200 hover:-translate-y-1 hover:border-rust-300/50">
                     <div className="mono text-xs text-rust-500">{s.n}</div>
                     <h3 className="mt-6 font-display text-lg font-semibold tracking-[-0.02em]">{s.t}</h3>
                     <p className="mt-2 text-[13px] leading-6 text-ink-600">{s.b}</p>
-                  </motion.div>
+                  </Reveal>
                 ))}
               </div>
             </div>
@@ -344,7 +365,7 @@ export default function Landing() {
           {/* PRODUCT */}
           <section id="product" className="scroll-mt-20 py-20 sm:py-28">
             <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-8 lg:px-10">
-              <motion.div {...fade} className="flex flex-wrap items-end justify-between gap-6">
+              <Reveal className="flex flex-wrap items-end justify-between gap-6">
                 <div className="max-w-2xl">
                   <div className="label">Product</div>
                   <h2 className="mt-4 font-display text-[34px] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-[44px]">Built to be checked, not believed.</h2>
@@ -352,10 +373,10 @@ export default function Landing() {
                 <Link to="/app/methodology" className="inline-flex items-center gap-1.5 text-sm font-semibold text-rust-600 hover:text-rust-500">
                   Read the methodology <ArrowRight className="h-4 w-4" />
                 </Link>
-              </motion.div>
+              </Reveal>
               <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {FEATURES.map((f) => (
-                  <motion.div key={f.title} {...fade} className="group rounded-2xl border border-paper-line bg-paper-card p-6 transition duration-200 hover:border-rust-300/50 hover:shadow-lift">
+                  <Reveal key={f.title} className="group rounded-2xl border border-paper-line bg-paper-card p-6 transition duration-200 hover:border-rust-300/50 hover:shadow-lift">
                     <div className="flex items-center justify-between">
                       <span className="grid h-10 w-10 place-items-center rounded-xl bg-rust-50 text-rust-600 transition group-hover:bg-rust-500 group-hover:text-on-accent">
                         <f.icon className="h-5 w-5" strokeWidth={1.8} />
@@ -364,7 +385,7 @@ export default function Landing() {
                     </div>
                     <h3 className="mt-6 font-display text-[17px] font-semibold tracking-[-0.015em]">{f.title}</h3>
                     <p className="mt-2 text-[13px] leading-6 text-ink-600">{f.body}</p>
-                  </motion.div>
+                  </Reveal>
                 ))}
               </div>
             </div>
@@ -373,14 +394,14 @@ export default function Landing() {
           {/* EVIDENCE EXAMPLE */}
           <section id="evidence" className="scroll-mt-20 border-y border-paper-line bg-paper-soft py-20 sm:py-28">
             <div className="mx-auto grid w-full max-w-[1320px] gap-10 px-4 sm:px-8 lg:grid-cols-2 lg:items-center lg:px-10">
-              <motion.div {...fade}>
+              <Reveal>
                 <div className="label">Explainable by construction</div>
                 <h2 className="mt-4 font-display text-[34px] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-[44px]">Every flag shows its working.</h2>
                 <p className="mt-5 max-w-md text-[15px] leading-7 text-ink-600">
                   Observed value, your own baseline, the sample size, the method and the trade IDs. Evidence of a pattern is not proof of an emotion, and the app says so.
                 </p>
-              </motion.div>
-              <motion.div {...fade} className="rounded-[28px] border border-paper-line bg-paper-card p-6 shadow-lift">
+              </Reveal>
+              <Reveal className="rounded-[28px] border border-paper-line bg-paper-card p-6 shadow-lift">
                 <div className="text-sm font-semibold text-ink-900">Why was it flagged?</div>
                 <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">Size within 30 min of a losing exit</div>
                 <div className="mono mt-2 text-3xl font-semibold text-ink-900">
@@ -410,14 +431,14 @@ export default function Landing() {
                   ))}
                 </div>
                 <p className="mt-4 text-[11px] text-ink-500">Method: median comparison against all other trades · computed live from the synthetic demo · evidence ≠ proof of emotion.</p>
-              </motion.div>
+              </Reveal>
             </div>
           </section>
 
           {/* COMPARISON + PRIVACY */}
           <section className="py-20 sm:py-28">
             <div className="mx-auto grid w-full max-w-[1320px] gap-10 px-4 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:px-10">
-              <motion.div {...fade}>
+              <Reveal>
                 <div className="label">Positioning</div>
                 <h2 className="mt-4 font-display text-[34px] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-[42px]">Between the trade and the journal.</h2>
                 <ul className="mt-6 space-y-3 text-[14px] text-ink-600">
@@ -425,8 +446,8 @@ export default function Landing() {
                   <li className="flex gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-rust-500" /> No order execution, no stock tips, no return promises.</li>
                   <li className="flex gap-2"><NotebookPen className="mt-0.5 h-4 w-4 shrink-0 text-rust-500" /> Export or delete everything from Settings at any time.</li>
                 </ul>
-              </motion.div>
-              <motion.div {...fade} className="overflow-x-auto rounded-2xl border border-paper-line bg-paper-card">
+              </Reveal>
+              <Reveal className="overflow-x-auto rounded-2xl border border-paper-line bg-paper-card">
                 <table className="w-full min-w-[520px] text-left">
                   <thead>
                     <tr className="border-b border-paper-line">
@@ -448,7 +469,7 @@ export default function Landing() {
                   </tbody>
                 </table>
                 <p className="border-t border-paper-line px-5 py-3 text-[10px] text-ink-500">Directional comparison based on docs/COMPETITORS.md (verified 2026-11-28). Products change; check each vendor.</p>
-              </motion.div>
+              </Reveal>
             </div>
           </section>
 
@@ -507,6 +528,5 @@ export default function Landing() {
           </div>
         </footer>
       </div>
-    </MotionConfig>
   );
 }
