@@ -1,0 +1,21 @@
+import { chromium } from 'playwright';
+
+const browser = await chromium.launch({ channel: 'chrome' });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+page.on('console', (m) => console.log('CONSOLE', m.type(), m.text()));
+page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+page.on('requestfailed', (r) => console.log('REQFAIL', r.url(), r.failure()?.errorText));
+await page.goto('http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+const href = await page.getByRole('link', { name: /Open the 90-day demo/i }).first().getAttribute('href');
+console.log('href', href);
+await page.getByRole('link', { name: /Open the 90-day demo/i }).first().click();
+await page.waitForTimeout(4000);
+console.log('url after click', page.url());
+console.log('body', (await page.locator('body').innerText()).slice(0, 700));
+await page.screenshot({ path: 'screenshots/tmp/debug-click.png' });
+await page.goto('http://127.0.0.1:5173/app?demo=1', { waitUntil: 'networkidle' });
+await page.waitForTimeout(3000);
+console.log('url after goto', page.url());
+console.log('body2', (await page.locator('body').innerText()).slice(0, 700));
+await page.screenshot({ path: 'screenshots/tmp/debug-demo.png' });
+await browser.close();

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Viraam — PM Assignment Submission</title>
+<style>
+  @page { size: A4; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 8pt;
+    line-height: 1.32;
+    color: #1B1A17;
+    margin: 0;
+  }
+  h1 { font-size: 15pt; margin: 0 0 2pt; color: #1F6F5C; }
+  h2 { font-size: 10.5pt; margin: 8pt 0 3pt; color: #1B1A17; border-bottom: 1px solid #D9D5CC; padding-bottom: 2pt; }
+  h3 { font-size: 9pt; margin: 6pt 0 2pt; color: #1F6F5C; }
+  p { margin: 0 0 4pt; }
+  ul { margin: 0 0 4pt; padding-left: 12pt; }
+  li { margin: 0 0 1.5pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 8pt; margin: 3pt 0 6pt; }
+  th, td { padding: 2pt 3pt; border: 1px solid #D9D5CC; vertical-align: top; }
+  th { background: #EEF3F0; font-weight: 600; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8pt; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6pt; }
+  .tag { font-size: 7.5pt; color: #6B675F; }
+  .badge { display: inline-block; background: #EEF3F0; color: #1F6F5C; padding: 1pt 5pt; border-radius: 3pt; font-size: 7.5pt; font-weight: 600; margin-right: 3pt; }
+  .warn { color: #B85C2C; font-weight: 600; }
+  .num { font-family: "Consolas", "JetBrains Mono", monospace; }
+  .kpi { background: #F7F4EE; padding: 3pt 5pt; border-radius: 3pt; }
+  .kpi b { display: block; font-size: 11pt; color: #1F6F5C; }
+  .screenshot { width: 100%; border: 1px solid #D9D5CC; border-radius: 4pt; margin: 3pt 0; }
+  .foot { font-size: 7pt; color: #6B675F; margin-top: 6pt; }
+  a { color: #1F6F5C; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PAGE 1 ============================ -->
+<div class="page">
+
+  <div class="header">
+    <div>
+      <h1>Viraam — trading discipline analytics for Indian retail traders</h1>
+      <div class="tag">Option B product submission · 2-page memo · Prototype: local-first web app, no backend, no accounts</div>
+    </div>
+    <div class="tag" style="text-align:right">
+      <span class="badge">DECISION SUPPORT</span><br/>Not stock tips · No execution · No guaranteed returns
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>1. Problem</h2>
+      <p>Indian retail traders do not mainly lose money because they cannot read charts. They lose because they break their own rules, take unplanned trades after losses, ignore costs, and cannot see the pattern. <b>SEBI's FY26 study of the entire population of individual equity-derivatives traders:</b></p>
+      <ul>
+        <li>87.71 lakh traders; <b>87.7% lost money</b>; net losses ₹91,685 crore; average loss ₹1.17 lakh per person.</li>
+        <li>90–92% of traders who lost in a quarter lost again the next quarter; 86–89% of temporary exits followed a loss quarter.</li>
+        <li>43% of traders were under 30; 89% of that group lost. Options = 92% of aggregate losses.</li>
+        <li>FY22–FY24: 91.1% of ~73 lakh F&O traders lost ₹1.81 lakh crore.</li>
+      </ul>
+      <p>Journals exist (TradeZella $35–$99/mo, TradesViz $19.99/$29.99, Edgewonk $35/mo) but are USD-first, friction-heavy, and abandoned within weeks. <b>None sells rule adherence or the cost of breaches as the headline.</b></p>
+
+      <h2>2. Insight</h2>
+      <p>Broker P&L tells you <i>what</i> happened. It cannot tell you <i>whether the trade followed your plan</i>. The single most convincing number for a trader is the P&L of the trades where they did <i>not</i> follow their own plan. That number is computable from a CSV and a set of rules. <b>Viraam computes it in under a minute, in the browser, with no account.</b></p>
+
+      <h2>3. Product — what it does</h2>
+      <ul>
+        <li><b>One-click demo</b> (144 synthetic trades, ~55 days, "green P&L, leaky process") — no signup.</li>
+        <li><b>CSV import</b> — Viraam template or Zerodha Console tradebook; bad rows listed, good rows kept.</li>
+        <li><b>Risk checker</b> — runs 10 rules on a candidate trade; "NO ORDER PLACED" banner; never executes.</li>
+        <li><b>Behaviour analytics</b> — per-rule breach cost (breached vs clean, per-trade averages), overtrading by day, setup performance, time-of-day patterns.</li>
+        <li><b>Deterministic assistant</b> — 9 intents, every answer shows evidence + method; no LLM, no hallucination.</li>
+        <li><b>Scenario lab</b> — seeded Monte Carlo on your own edge; explicit "what this model cannot do" list; warns when prob. profit &gt; 95%.</li>
+        <li><b>Weekly review</b> — 4-step ritual, saved locally, survives reload.</li>
+        <li><b>Methodology + settings</b> — every metric defined; rules editable; export CSV/JSON; delete all.</li>
+      </ul>
+      <p class="tag">Screenshot: dashboard (1440×900) in screenshots/dashboard-1440.png — headline verdict, KPIs, equity curve, top setups, cost of breaches.</p>
+    </div>
+
+    <div>
+      <h2>4. Market sizing (bottom-up)</h2>
+      <table>
+        <tr><th>Line</th><th>Cons.</th><th>Base</th><th>Opt.</th></tr>
+        <tr><td>TAM population (monthly active traders, NSE Aug 2026)</td><td colspan="3" style="text-align:center">1.45 crore</td></tr>
+        <tr><td>SAM population (individual F&O traders, SEBI FY26)</td><td colspan="3" style="text-align:center">87.71 lakh</td></tr>
+        <tr><td>Journaling propensity (assumption)</td><td colspan="3" style="text-align:center">8%</td></tr>
+        <tr><td>SAM (traders with a journaling problem)</td><td colspan="3" style="text-align:center">7.02 lakh</td></tr>
+        <tr><td>Obtainable share, year 3</td><td>0.05%</td><td>0.34%</td><td>0.82%</td></tr>
+        <tr><td><b>SOM — paying users, year 3</b></td><td>350</td><td>2,385</td><td>5,753</td></tr>
+        <tr><td>Year-3 ARR</td><td>₹14.1L</td><td>₹75.7L</td><td>₹187.5L</td></tr>
+      </table>
+      <p class="tag">Top-down TAM (1.45cr × ₹299 × 12 = ₹5,202 crore) is shown only to expose how meaningless it is. The bottom-up version is the number the plan is built against.</p>
+
+      <h2>5. Unit economics (₹299/month)</h2>
+      <table>
+        <tr><th>Line</th><th>Value</th></tr>
+        <tr><td>Effective ARPU (35% annual mix)</td><td class="num">₹267</td></tr>
+        <tr><td>Payment fee (2.36%) + infra + support</td><td class="num">₹24</td></tr>
+        <tr><td><b>Gross profit / payer / month</b></td><td class="num"><b>₹243 (91%)</b></td></tr>
+        <tr><td>Blended CAC (content-led)</td><td class="num">₹700</td></tr>
+        <tr><td>CAC payback</td><td class="num">2.9 months</td></tr>
+        <tr><td>Monthly churn (assumption)</td><td class="num">7%</td></tr>
+        <tr><td>LTV (gross profit / churn)</td><td class="num">₹3,470</td></tr>
+        <tr><td><b>LTV : CAC</b></td><td class="num"><b>5.0x</b></td></tr>
+      </table>
+      <p class="tag">Founder salary excluded from fixed costs (₹1.45L/month). Adding it lowers EBITDA. Base case breaks even near month 36; optimistic pays back at month 25.</p>
+
+      <h2>6. Differentiation</h2>
+      <table>
+        <tr><th></th><th>Viraam</th><th>TradeZella</th><th>TradesViz</th></tr>
+        <tr><td>Price</td><td>₹299/mo</td><td>₹3,285+/mo</td><td>~₹1,875/mo</td></tr>
+        <tr><td>Free tier</td><td>Yes (90 days)</td><td>None</td><td>Stocks only</td></tr>
+        <tr><td>India-first (INR, F&O, broker CSV)</td><td>Yes</td><td>No</td><td>Partial</td></tr>
+        <tr><td>Rule adherence + breach cost</td><td><b>Yes</b></td><td>No</td><td>6 rules (Pro)</td></tr>
+        <tr><td>Deterministic, explainable assistant</td><td>Yes</td><td>LLM (credits)</td><td>AI coach</td></tr>
+        <tr><td>Execution / order placement</td><td>Never</td><td>No</td><td>No</td></tr>
+      </table>
+
+      <h2>7. Architecture (local-first)</h2>
+      <ul>
+        <li>React 19 + TS + Vite; Zustand (persist, key <code>viraam-v1</code>); Recharts; R3F (lazy chunk).</li>
+        <li>No backend, no accounts, no paid AI API, no analytics, no cookies.</li>
+        <li>Deterministic engine: <code>rules.ts</code>, <code>analytics.ts</code>, <code>scenario.ts</code> (seeded mulberry32).</li>
+        <li>Data never leaves the browser; export CSV/JSON + delete in Settings.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="foot">Sources: SEBI FY25–FY26 profitability study; NSE Market Pulse Sep–Oct 2026; competitor pricing checked 10–27 Nov 2026; 35 public trader discussions (docs/RESEARCH.md). Assumptions labelled A1–A6.</p>
+</div>
+
+<!-- ============================ PAGE 2 ============================ -->
+<div class="page">
+
+  <h2>8. Go-to-market — first 1,000 paying users</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>Positioning:</b> "Viraam shows you what your worst habit cost you last month — in rupees."</li>
+        <li><b>Channels:</b> Reddit value posts (20%), YouTube educators (25%, revenue share), SEO (20%), Telegram/Discord (15%), broker-adjacent content (10%), referrals (10%).</li>
+        <li><b>No paid ads</b> until activation &gt; 40% and payback &lt; 3 months.</li>
+        <li><b>Launch offer:</b> first 500 users get Pro at ₹199/month locked for life (price-sensitivity test + testimonials).</li>
+        <li><b>Targets:</b> 1,000 free signups by day 45; 40% activation; 4% free-to-paid by day 90; 30% of payers active at day 60.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>90-day sequence</h3>
+      <ul>
+        <li>Days 0–14: private beta, 50 traders, fix import edge cases.</li>
+        <li>Days 15–30: public launch post with a real self-analysis.</li>
+        <li>Days 31–60: 3 educator partnerships; 10 SEO posts.</li>
+        <li>Days 61–90: referral programme; first cohort benchmark report (opt-in, anonymised).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>9. Risk register (top 6)</h2>
+  <table>
+    <tr><th>Risk</th><th>L/I</th><th>Mitigation</th></tr>
+    <tr><td>SEBI frames rule-checking as investment advice</td><td>M/H</td><td>Disclaimer on every screen; no recommendations/targets/execution; counsel before paid tier.</td></tr>
+    <tr><td>Brand "Viraam" conflicts with existing mark</td><td>M/M</td><td>Working name only; trademark search before paid marketing; fallback names ready.</td></tr>
+    <tr><td>User data on shared device (localStorage)</td><td>M/M</td><td>Clear-data button; export first; documented limitation.</td></tr>
+    <tr><td>"Journaling improves profitability" causal claim is false</td><td>H/M</td><td>Never claim it. Copy says "see your own pattern", not "become profitable".</td></tr>
+    <tr><td>Real churn 10–12% not 7%</td><td>M/M</td><td>Conservative case modelled; gate paid acquisition on observed payback.</td></tr>
+    <tr><td>Broker ships native behaviour engine</td><td>L/H</td><td>Pivot to cross-broker aggregation + prop-firm mode.</td></tr>
+  </table>
+
+  <h2>10. Roadmap (RICE)</h2>
+  <div class="cols">
+    <div>
+      <h3>P0 — shipped (v1)</h3>
+      <p>Demo + onboarding, CSV import (generic + Zerodha long-only), dashboard verdict, risk checker, behaviour analytics + breach cost, deterministic assistant, journal CRUD, scenario lab, weekly review, methodology + settings, 3D hero, 45 unit + 8 E2E tests.</p>
+    </div>
+    <div>
+      <h3>P1 — next 90 days</h3>
+      <p>Broker OAuth sync (Zerodha), 14-day trial + Razorpay UPI, weekly email digest, Indian cost model (STT/GST), short-trade import, cohort benchmarks.</p>
+      <h3>P2 — 6–12 months</h3>
+      <p>Prop-firm mode, Hindi, mobile native, mentor mode, optional capped LLM.</p>
+    </div>
+  </div>
+
+  <h2>11. What I built and validated</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>All 11 routes render; demo loads 144 trades.</li>
+        <li>45 unit tests (rules, analytics, scenario, import, assistant) — all green.</li>
+        <li>8 E2E tests (landing, routes, risk checker, journal search, weekly review save+reload, scenario inherit, mobile menu, mobile overflow) — all green.</li>
+        <li><code>tsc --noEmit</code> and <code>npm run build</code> clean (chunk-size warning only).</li>
+        <li>Browser smoke test at 1440×900: no console/page errors, no "NaN".</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Known limitations (honest)</h3>
+      <ul>
+        <li>Zerodha import is long-only (buy→sell); shorts reported as unmatched.</li>
+        <li>No Lighthouse/axe run yet; perf numbers are local lab measurements.</li>
+        <li>No deployed URL; no trademark clearance for "Viraam".</li>
+        <li>No real user interviews; all user evidence is public and cited.</li>
+        <li>Financial model excludes founder salary, tax, working-capital timing.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>12. Success metrics (v1)</h2>
+  <p>Activation ≥ 60% of demo viewers reach dashboard + 2 charts; time-to-value median &lt; 90s; 7-day retention ≥ 30%; free-to-paid ≥ 4%; LTV:CAC ≥ 3x; zero data-leaving-browser incidents; zero "stock tip" complaints. Discipline score / clean rate: median +10 points over 4 weeks among active users.</p>
+
+  <h2>13. Sources (compact)</h2>
+  <p class="tag">SEBI FY25–FY26 profitability study (sebi.gov.in); SEBI behaviour study; NSE Market Pulse Sep–Oct 2026; NSE Q2/H1 FY27 investor presentation; TradeZella/TradesViz/Edgewonk/Tradervue pricing pages (10–27 Nov 2026); 35 public trader discussions on Reddit and TradingQnA (URLs + dates in docs/RESEARCH.md). Full evidence, assumptions (A1–A6) and contradictory evidence in docs/RESEARCH.md.</p>
+
+  <p class="foot">Viraam — working name. Prototype is synthetic data only. Decision support, not investment advice. No recommendations, no execution, no guaranteed returns.</p>
+</div>
+
+</body>
+</html>

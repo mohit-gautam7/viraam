@@ -1,0 +1,187 @@
+% Viraam — Product Explanation (LaTeX source)
+% Compile with: pdflatex viraam-explanation.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{graphicx}
+
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\newcommand{\rupee}{Rs.~}
+\definecolor{accent}{HTML}{1F6F5C}
+\lstset{basicstyle=\ttfamily\small,frame=single,breaklines=true}
+
+\title{\textcolor{accent}{Viraam} --- Trading Discipline Analytics for Indian Retail Traders}
+\author{Product Manager Assignment (Option B)}
+\date{27 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Indian retail traders lose money not because they cannot read charts, but because they break their own rules and cannot see the cost of doing so. SEBI's FY26 study of the entire population of individual equity-derivatives traders shows that 87.7\% of 87.71 lakh traders lost money, totalling \rupee 91,685 crore, and that 90--92\% of losers lost again the next quarter. Viraam is a local-first, deterministic web application that turns a broker CSV into a verdict on trading discipline in under a minute. It is decision support: no stock recommendations, no order execution, no guaranteed returns. This document explains the problem, the research, the product, the analytics engine, the market sizing, the business model, the risks, and the validation.
+\end{abstract}
+
+\section{Problem}
+
+Broker profit-and-loss statements tell a trader \emph{what} happened. They cannot tell the trader \emph{whether a trade followed the plan}. The most convincing number for a trader is the profit and loss of the trades where they did not follow their own rules. That number is computable from a CSV and a set of rules, and Viraam computes it entirely in the browser, with no account and no data leaving the device.
+
+\section{Evidence}
+
+\subsection{Official data (SEBI / NSE)}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lp{9cm}@{}}
+\toprule
+Fact & Source \\
+\midrule
+87.71 lakh individual EDS traders in FY26 (106.30 lakh in FY25) & SEBI FY25--FY26 profitability study \\
+87.7\% of individual EDS traders were loss-makers in FY26 & SEBI \\
+Aggregate net loss \rupee 91,685 crore in FY26 (\rupee 1.12 lakh crore in FY25) & SEBI \\
+Average loss per loss-maker \rupee 1.17 lakh in FY26 & SEBI \\
+43\% of traders under 30; 89\% of that group lost & SEBI \\
+Options accounted for 92\% of aggregate individual losses & SEBI \\
+90--92\% of traders who lost in a quarter lost again the next & SEBI \\
+86--89\% of temporary exits followed a loss quarter & SEBI \\
+13.657 crore unique registered investors (Sep 2026) & NSE \\
+4.67 crore NSE active clients (Oct 2026) & NSE \\
+$\sim$1.45 crore traded at least once in Aug 2026 & NSE Market Pulse \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{User research}
+
+Thirty-five public trader discussions on Reddit and TradingQnA were collected with URLs and dates (see \texttt{docs/RESEARCH.md}). Key themes: journals are abandoned for friction; revenge and tilt trades destroy accounts; stop-losses are contested; costs are a surprise; Western journals lack INR, F\&O and Indian broker support. Contradictory evidence is documented: stop-loss counterfactuals are methodologically flawed, profitable traders may not journal, and journaling does not cause profitability.
+
+\section{Product}
+
+\subsection{What it does}
+
+\begin{itemize}[noitemsep]
+  \item One-click demo (144 synthetic trades, $\sim$55 days, ``green P\&L, leaky process'') --- no signup.
+  \item CSV import: Viraam template or Zerodha Console tradebook; bad rows listed, good rows kept.
+  \item Risk checker: runs 10 rules on a candidate trade; ``NO ORDER PLACED'' banner; never executes.
+  \item Behaviour analytics: per-rule breach cost (breached vs clean, per-trade averages), overtrading by day, setup performance, time-of-day patterns.
+  \item Deterministic assistant: 9 intents; every answer shows evidence and method; no LLM, no hallucination.
+  \item Scenario lab: seeded Monte Carlo on the user's own edge; explicit ``what this model cannot do'' list; warns when modelled probability of profit exceeds 95\%.
+  \item Weekly review: four-step ritual, saved locally, survives reload.
+  \item Methodology and settings: every metric defined; rules editable; export CSV/JSON; delete all.
+\end{itemize}
+
+\subsection{Non-goals}
+
+No stock recommendations, no price targets, no ``buy/sell'' signals, no trade execution, no fund handling, no guaranteed returns, no paid AI API, no cloud sync, no user accounts, no mobile native app.
+
+\section{Architecture}
+
+\begin{itemize}[noitemsep]
+  \item React 19 + TypeScript + Vite 7; Tailwind 3.4; React Router 7; Zustand (persist, key \texttt{viraam-v1}); Recharts; Motion; Radix; React Three Fiber (lazy chunk).
+  \item No backend, no accounts, no paid AI API, no analytics, no cookies.
+  \item Deterministic engine: \texttt{rules.ts}, \texttt{analytics.ts}, \texttt{scenario.ts} (seeded mulberry32).
+  \item Data never leaves the browser; export CSV/JSON and delete in Settings.
+\end{itemize}
+
+\section{Analytics engine}
+
+\subsection{Rules}
+
+Each trade is evaluated against a configurable rule set: per-trade risk limit, daily loss limit, max trades per day, session window, minimum reward-to-risk, stop-loss presence, stop movement, and loss-streak revenge detection. A trade can carry multiple independent breaches.
+
+\subsection{Breach cost}
+
+For each rule, the engine computes the total and per-trade profit and loss of breached trades versus clean trades. This is the headline number: ``your moved-stop trades cost \rupee X per trade on average; your clean trades made \rupee Y.''
+
+\subsection{Scenario model}
+
+Seeded Monte Carlo over \texttt{weeks} horizons with \texttt{simulations} paths. Inputs: capital, risk percentage, win rate, average win in R, average loss in R, cost per trade. Outputs: P10/P50/P90 equity paths, probability of profit, probability of 20\%/30\% drawdown, median maximum drawdown, and break-even win rate:
+\[
+\text{break-even win rate} = \frac{1 + \text{cost (in R)}}{\text{avg win (R)} + \text{avg loss (R)}}.
+\]
+
+\section{Market sizing (bottom-up)}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Line & Conservative & Base & Optimistic \\
+\midrule
+TAM population (monthly active traders, NSE Aug 2026) & \multicolumn{3}{c}{1.45 crore} \\
+SAM population (individual F\&O traders, SEBI FY26) & \multicolumn{3}{c}{87.71 lakh} \\
+Journaling propensity (assumption) & \multicolumn{3}{c}{8\%} \\
+SAM (traders with a journaling problem) & \multicolumn{3}{c}{7.02 lakh} \\
+Obtainable share, year 3 & 0.05\% & 0.34\% & 0.82\% \\
+\textbf{SOM --- paying users, year 3} & 350 & 2,385 & 5,753 \\
+Year-3 ARR & \rupee 14.1L & \rupee 75.7L & \rupee 187.5L \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Top-down TAM (1.45 crore $\times$ \rupee 299 $\times$ 12 = \rupee 5,202 crore) is shown only to expose how meaningless it is.
+
+\section{Unit economics (\rupee 299/month)}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+Line & Value \\
+\midrule
+Effective ARPU (35\% annual mix) & \rupee 267 \\
+Gross profit / payer / month & \rupee 243 (91\%) \\
+Blended CAC (content-led) & \rupee 700 \\
+CAC payback & 2.9 months \\
+Monthly churn (assumption) & 7\% \\
+LTV (gross profit / churn) & \rupee 3,470 \\
+LTV : CAC & 5.0x \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Go-to-market}
+
+Positioning: ``Viraam shows you what your worst habit cost you last month --- in rupees.'' Channels: Reddit value posts (20\%), YouTube educators (25\%, revenue share), SEO (20\%), Telegram/Discord (15\%), broker-adjacent content (10\%), referrals (10\%). No paid ads until activation $>$ 40\% and payback $<$ 3 months. Launch offer: first 500 users get Pro at \rupee 199/month locked for life.
+
+\section{Risks}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}llp{7cm}@{}}
+\toprule
+Risk & L/I & Mitigation \\
+\midrule
+SEBI frames rule-checking as investment advice & M/H & Disclaimer on every screen; no recommendations, targets, or execution; counsel before paid tier. \\
+Brand ``Viraam'' conflicts with existing mark & M/M & Working name only; trademark search before paid marketing. \\
+User data on shared device (localStorage) & M/M & Clear-data button; export first; documented limitation. \\
+``Journaling improves profitability'' causal claim is false & H/M & Never claim it. Copy says ``see your own pattern''. \\
+Real churn 10--12\% not 7\% & M/M & Conservative case modelled; gate paid acquisition on observed payback. \\
+Broker ships native behaviour engine & L/H & Pivot to cross-broker aggregation and prop-firm mode. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Validation}
+
+\begin{itemize}[noitemsep]
+  \item 45 unit tests (rules, analytics, scenario, import, assistant) --- all green.
+  \item 8 E2E tests (landing, routes, risk checker, journal search, weekly review save+reload, scenario inherit, mobile menu, mobile overflow) --- all green.
+  \item \texttt{tsc --noEmit} and \texttt{npm run build} clean.
+  \item Browser smoke test at 1440$\times$900: no console/page errors, no ``NaN''.
+  \item Deployed to GitHub Pages: \url{https://mohit-gautam7.github.io/viraam/}
+\end{itemize}
+
+\section{Limitations (honest)}
+
+Zerodha import is long-only (buy$\to$sell). No Lighthouse/axe run yet. No real user interviews (all evidence public and cited). Financial model excludes founder salary, tax, working-capital timing. Brand trademark not cleared.
+
+\section{Conclusion}
+
+Viraam occupies an empty quadrant: India-first, behaviour-focused, cheap, free-first. The technology is reproducible; the defensibility is distribution and trust. The base case is a lifestyle business (\rupee 75.7 lakh ARR after 3 years); the optimistic case requires 36 months of compounding growth. The honest position is that this is a bootstrap plan, and the kill criteria are explicit.
+
+\end{document}

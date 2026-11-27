@@ -1,0 +1,12 @@
+.vercel
+node_modules
+dist
+test-results
+reports/playwright
+playwright-report
+*.out
+*.out.txt
+tsconfig.tsbuildinfo
+research/raw/*.pdf
+.env
+.env.*
