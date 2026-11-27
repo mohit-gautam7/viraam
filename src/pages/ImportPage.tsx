@@ -60,13 +60,13 @@ function download(name: string, content: string, type = 'text/csv;charset=utf-8;
 function IssueList({ issues }: { issues: ImportIssue[] }) {
   if (issues.length === 0) return null;
   return (
-    <div className="rounded-xl border border-[#E8C98A] bg-[#FCF5E5] p-3.5">
-      <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8A6418]">
+    <div className="rounded-xl border border-warn-line bg-warn-soft p-3.5">
+      <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-warn">
         <AlertTriangle className="h-3.5 w-3.5" /> {issues.length} row{issues.length > 1 ? 's' : ''} need attention
       </div>
       <div className="mt-2 max-h-32 space-y-1 overflow-y-auto scroll-thin">
         {issues.map((i, idx) => (
-          <div key={`${i.row}-${idx}`} className="text-[10px] leading-4 text-[#7A5A18]">
+          <div key={`${i.row}-${idx}`} className="text-[10px] leading-4 text-warn">
             {i.row > 0 ? `Row ${i.row}: ` : ''}{i.message}
           </div>
         ))}
@@ -240,7 +240,7 @@ export default function ImportPage() {
           </div>
 
           {error && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-loss/20 bg-[#FCEFED] p-3 text-[11px] leading-5 text-loss">
+            <div className="mt-4 flex items-start gap-2 rounded-xl border border-loss/20 bg-loss-soft p-3 text-[11px] leading-5 text-loss">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {error}
             </div>
           )}
@@ -282,7 +282,7 @@ export default function ImportPage() {
                     <p className="text-[10px] text-ink-500">Previewing 8 of {result.trades.length} rows. All valid rows will import.</p>
                   )}
                   {result.detected === 'zerodha' && (
-                    <div className="rounded-xl border border-[#E8C98A] bg-[#FCF5E5] p-3 text-[10px] leading-5 text-[#7A5A18]">
+                    <div className="rounded-xl border border-warn-line bg-warn-soft p-3 text-[10px] leading-5 text-warn">
                       Zerodha matching is a beta: fills are paired FIFO by symbol. Open positions and same-day short-first sequences may be skipped or simplified. Charges are estimated from turnover because the tradebook does not include them. Reconcile with the contract note.
                     </div>
                   )}
@@ -340,7 +340,7 @@ export default function ImportPage() {
               <button type="button" className="btn-quiet !py-2 text-[11px]" onClick={loadDemo}>
                 <RotateCcw className="h-3.5 w-3.5" /> Reload the 90-day demo
               </button>
-              <button type="button" className="btn-quiet !py-2 text-[11px] text-loss hover:bg-[#FCEFED]" onClick={() => setClearOpen(true)} disabled={trades.length === 0}>
+              <button type="button" className="btn-quiet !py-2 text-[11px] text-loss hover:bg-loss-soft" onClick={() => setClearOpen(true)} disabled={trades.length === 0}>
                 <Trash2 className="h-3.5 w-3.5" /> Delete all trades
               </button>
             </div>
@@ -398,7 +398,7 @@ export default function ImportPage() {
           <button type="button" className="btn-ghost" onClick={() => setClearOpen(false)}>Cancel</button>
           <button
             type="button"
-            className="btn bg-loss text-white hover:bg-loss/90"
+            className="btn bg-loss text-paper hover:bg-loss/90"
             onClick={() => {
               clearTrades();
               setClearOpen(false);

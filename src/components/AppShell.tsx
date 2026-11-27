@@ -88,41 +88,41 @@ export function AppShell() {
   }, [analytics.all]);
 
   const renderSidebar = (onClose?: () => void) => (
-    <div className="flex h-full flex-col bg-ink-950 text-paper-soft">
+    <div className="flex h-full flex-col bg-night text-snow">
       <div className="flex h-[76px] items-center justify-between px-5">
         <Link to="/" aria-label="Viraam home">
           <Logo dark />
         </Link>
         {onClose && (
-          <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full text-paper-soft/60 hover:bg-paper-soft/10" aria-label="Close menu">
+          <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full text-snow/60 hover:bg-snow/10" aria-label="Close menu">
             <X className="h-4 w-4" />
           </button>
         )}
       </div>
-      <div className="mx-4 rounded-xl border border-paper-soft/10 bg-paper-soft/[0.04] p-3.5">
+      <div className="mx-4 rounded-xl border border-snow/10 bg-snow/[0.04] p-3.5">
         <div className="flex items-center justify-between">
-          <div className="label !text-paper-soft/40">Discipline score</div>
+          <div className="label !text-snow/40">Discipline score</div>
           <span className="text-[9px] font-semibold uppercase tracking-[0.1em] text-teal-300">7 days</span>
         </div>
         <div className="mt-2">
-          <div className="font-display text-2xl font-semibold tracking-[-0.04em] text-paper-soft">
+          <div className="font-display text-2xl font-semibold tracking-[-0.04em] text-snow">
             {analytics.summary.totalTrades ? analytics.summary.disciplineScore : '—'}
-            <span className="text-sm text-paper-soft/30">/100</span>
+            <span className="text-sm text-snow/30">/100</span>
           </div>
-          <div className="mt-1 h-1 overflow-hidden rounded-full bg-paper-soft/10">
+          <div className="mt-1 h-1 overflow-hidden rounded-full bg-snow/10">
             <div
               className="h-full rounded-full bg-rust-500 transition-all"
               style={{ width: `${analytics.summary.totalTrades ? analytics.summary.disciplineScore : 0}%` }}
             />
           </div>
-          <div className="mt-1.5 text-[10px] text-paper-soft/45">{week.breaches} rule-breaking trades this week</div>
+          <div className="mt-1.5 text-[10px] text-snow/45">{week.breaches} rule-breaking trades this week</div>
         </div>
       </div>
 
       <nav className="mt-5 flex-1 overflow-y-auto px-3 pb-4 scroll-thin" aria-label="Main navigation">
         {NAV.map((group) => (
           <div key={group.group} className="mb-5">
-            <div className="px-3 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-paper-soft/30">{group.group}</div>
+            <div className="px-3 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-snow/30">{group.group}</div>
             <div className="space-y-0.5">
               {group.items.map((item) => (
                 <NavLink
@@ -131,13 +131,13 @@ export function AppShell() {
                   className={({ isActive }) =>
                     cn(
                       'group flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium transition',
-                      isActive ? 'bg-paper-soft/[0.09] text-paper-soft' : 'text-paper-soft/55 hover:bg-paper-soft/[0.05] hover:text-paper-soft/90',
+                      isActive ? 'bg-snow/[0.09] text-snow' : 'text-snow/55 hover:bg-snow/[0.05] hover:text-snow/90',
                     )
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      <item.icon className={cn('h-4 w-4', isActive ? 'text-rust-300' : 'text-paper-soft/35 group-hover:text-paper-soft/60')} strokeWidth={1.8} />
+                      <item.icon className={cn('h-4 w-4', isActive ? 'text-rust-300' : 'text-snow/35 group-hover:text-snow/60')} strokeWidth={1.8} />
                       <span className="flex-1">{item.label}</span>
                       {item.badge && (
                         <span className="rounded border border-teal-300/20 bg-teal-300/10 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.08em] text-teal-300">{item.badge}</span>
@@ -152,28 +152,28 @@ export function AppShell() {
         ))}
       </nav>
 
-      <div className="border-t border-paper-soft/10 p-3">
-        <Link to="/app/settings" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[12px] text-paper-soft/55 transition hover:bg-paper-soft/[0.05] hover:text-paper-soft">
+      <div className="border-t border-snow/10 p-3">
+        <Link to="/app/settings" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[12px] text-snow/55 transition hover:bg-snow/[0.05] hover:text-snow">
           <Settings className="h-4 w-4" />
           Settings &amp; privacy
           <ChevronRight className="ml-auto h-3.5 w-3.5 opacity-40" />
         </Link>
-        <Link to="/app/import" className="mt-2 flex items-center gap-2.5 rounded-xl border border-paper-soft/10 bg-paper-soft/[0.04] p-3 transition hover:border-paper-soft/20">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-rust-500 text-white">
+        <Link to="/app/import" className="mt-2 flex items-center gap-2.5 rounded-xl border border-snow/10 bg-snow/[0.04] p-3 transition hover:border-snow/20">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-rust-500 text-on-accent">
             <Upload className="h-4 w-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[11px] font-semibold text-paper-soft">Import my trades</span>
-            <span className="mt-0.5 block text-[9px] text-paper-soft/40">CSV · stays local</span>
+            <span className="block truncate text-[11px] font-semibold text-snow">Import my trades</span>
+            <span className="mt-0.5 block text-[9px] text-snow/40">CSV · stays local</span>
           </span>
         </Link>
         <div className="mt-3 flex items-center gap-2 px-2 pb-1">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-paper-soft/10 text-[10px] font-semibold text-paper-soft">
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-snow/10 text-[10px] font-semibold text-snow">
             {profile.name.slice(0, 1).toUpperCase()}
           </span>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[11px] font-medium text-paper-soft/80">{profile.name}</div>
-            <div className="flex items-center gap-1 text-[9px] text-paper-soft/35">
+            <div className="truncate text-[11px] font-medium text-snow/80">{profile.name}</div>
+            <div className="flex items-center gap-1 text-[9px] text-snow/35">
               <Lock className="h-2.5 w-2.5" /> Local-only profile
             </div>
           </div>

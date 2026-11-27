@@ -43,9 +43,9 @@ export function Badge({
 }) {
   const tones = {
     neutral: 'border-paper-line bg-paper-soft text-ink-600',
-    gain: 'border-gain/20 bg-[#EAF5EF] text-gain',
-    loss: 'border-loss/20 bg-[#FCEFED] text-loss',
-    warn: 'border-[#E8C98A] bg-[#FCF5E5] text-[#8A6418]',
+    gain: 'border-gain/20 bg-gain-soft text-gain',
+    loss: 'border-loss/20 bg-loss-soft text-loss',
+    warn: 'border-warn-line bg-warn-soft text-warn',
     rust: 'border-rust-200 bg-rust-50 text-rust-700',
     teal: 'border-teal-200 bg-teal-50 text-teal-700',
     dark: 'border-ink-700 bg-ink-900 text-paper-soft',
@@ -253,11 +253,11 @@ export function ScoreRing({ score, size = 128 }: { score: number; size?: number 
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (Math.max(0, Math.min(100, score)) / 100) * circumference;
-  const color = score >= 75 ? '#16794F' : score >= 50 ? '#D2622C' : '#B53A2B';
+  const color = score >= 75 ? 'rgb(var(--gain))' : score >= 50 ? 'rgb(var(--gold))' : 'rgb(var(--loss))';
   return (
     <div className="relative grid place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={radius} stroke="#EDE6D8" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={radius} stroke="rgb(var(--paper-deep))" strokeWidth={stroke} fill="none" />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -299,7 +299,7 @@ export function LinkArrow({ children, href, dark = false }: { children: ReactNod
       href={href}
       className={cn(
         'group inline-flex items-center gap-1.5 text-sm font-semibold transition',
-        dark ? 'text-paper-soft hover:text-rust-300' : 'text-ink-900 hover:text-rust-600',
+        dark ? 'text-snow hover:text-rust-300' : 'text-ink-900 hover:text-rust-600',
       )}
     >
       {children}

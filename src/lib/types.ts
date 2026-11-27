@@ -47,6 +47,35 @@ export interface Trade {
   followedPlan: boolean;
   notes: string;
   source: 'demo' | 'import' | 'manual';
+  /** ISO local exit time when known (execution imports). */
+  exitDate?: string;
+  /** Broker execution / trade IDs that make up this round trip. */
+  executionIds?: string[];
+  /** Charges as reported in the broker file, when the file has them. */
+  chargesReported?: number | null;
+  /** How `costs` was obtained. */
+  costsBasis?: 'reported' | 'calculated' | 'user';
+  /** Import batch that created this trade (for undo). */
+  batchId?: string;
+  /** User-confirmed multi-leg strategy group. */
+  strategyId?: string;
+}
+
+export interface StrategyGroup {
+  id: string;
+  name: string;
+  kind: 'Vertical spread' | 'Iron condor' | 'Straddle' | 'Strangle' | 'Hedge' | 'Custom';
+  tradeIds: string[];
+  note: string;
+}
+
+export interface ImportBatch {
+  id: string;
+  at: string;
+  fileName: string;
+  format: string;
+  tradeIds: string[];
+  executionKeys: string[];
 }
 
 export type RuleId =

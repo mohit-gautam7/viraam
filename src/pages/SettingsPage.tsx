@@ -255,7 +255,7 @@ export default function SettingsPage() {
             <div className="mt-4 flex items-start gap-2 rounded-xl border border-paper-line bg-paper-soft/60 p-3 text-[10px] leading-5 text-ink-500">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" />
               <span>
-                Stored under <span className="mono rounded bg-white px-1 py-0.5 text-ink-700">viraam-store-v1</span> in this browser’s localStorage. Clearing site data deletes it. There is no server backup and no password recovery.
+                Stored under <span className="mono rounded bg-paper-deep px-1 py-0.5 text-ink-700">viraam-store-v1</span> in this browser’s localStorage. Clearing site data deletes it. There is no server backup and no password recovery.
               </span>
             </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -324,10 +324,10 @@ export default function SettingsPage() {
               <h3 className="font-display text-lg font-semibold tracking-[-0.02em]">Danger zone</h3>
             </div>
             <div className="mt-3 space-y-2">
-              <button type="button" className="btn-ghost w-full !justify-between !py-2.5 text-[11px] text-loss hover:border-loss/40 hover:bg-[#FCEFED]" onClick={() => setClearOpen(true)} disabled={trades.length === 0}>
+              <button type="button" className="btn-ghost w-full !justify-between !py-2.5 text-[11px] text-loss hover:border-loss/40 hover:bg-loss-soft" onClick={() => setClearOpen(true)} disabled={trades.length === 0}>
                 <span>Delete every trade</span><Trash2 className="h-3.5 w-3.5" />
               </button>
-              <button type="button" className="btn-ghost w-full !justify-between !py-2.5 text-[11px] text-loss hover:border-loss/40 hover:bg-[#FCEFED]" onClick={() => setResetOpen(true)}>
+              <button type="button" className="btn-ghost w-full !justify-between !py-2.5 text-[11px] text-loss hover:border-loss/40 hover:bg-loss-soft" onClick={() => setResetOpen(true)}>
                 <span>Reset profile, rules, reviews and trades</span><RotateCcw className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -355,7 +355,7 @@ export default function SettingsPage() {
         <p className="text-sm leading-6 text-ink-500">Export a backup first. This cannot be undone.</p>
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" className="btn-ghost" onClick={() => setClearOpen(false)}>Cancel</button>
-          <button type="button" className="btn bg-loss text-white hover:bg-loss/90" onClick={() => { clearTrades(); setClearOpen(false); }}>
+          <button type="button" className="btn bg-loss text-paper hover:bg-loss/90" onClick={() => { clearTrades(); setClearOpen(false); }}>
             <Trash2 className="h-4 w-4" /> Delete trades
           </button>
         </div>
@@ -365,7 +365,7 @@ export default function SettingsPage() {
         <p className="text-sm leading-6 text-ink-500">You will return to onboarding. There is no remote copy and no undo.</p>
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" className="btn-ghost" onClick={() => setResetOpen(false)}>Cancel</button>
-          <button type="button" className="btn bg-loss text-white hover:bg-loss/90" onClick={() => { resetAll(); setResetOpen(false); }}>
+          <button type="button" className="btn bg-loss text-paper hover:bg-loss/90" onClick={() => { resetAll(); setResetOpen(false); }}>
             <RotateCcw className="h-4 w-4" /> Reset everything
           </button>
         </div>

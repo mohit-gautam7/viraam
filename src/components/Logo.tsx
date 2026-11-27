@@ -6,7 +6,7 @@ export function Logo({ dark = false, compact = false }: { dark?: boolean; compac
       <span
         className={cn(
           'grid h-9 w-9 place-items-center rounded-[11px] shadow-sm',
-          dark ? 'bg-paper-soft text-ink-900' : 'bg-ink-900 text-paper-soft',
+          dark ? 'bg-snow text-night' : 'bg-ink-900 text-paper-soft',
         )}
         aria-hidden="true"
       >
@@ -18,10 +18,10 @@ export function Logo({ dark = false, compact = false }: { dark?: boolean; compac
       </span>
       {!compact && (
         <span className="flex flex-col leading-none">
-          <span className={cn('font-display text-[19px] font-bold tracking-[-0.035em]', dark ? 'text-paper-soft' : 'text-ink-900')}>
+          <span className={cn('font-display text-[19px] font-bold tracking-[-0.035em]', dark ? 'text-snow' : 'text-ink-900')}>
             viraam
           </span>
-          <span className={cn('mt-1 text-[8px] font-semibold uppercase tracking-[0.22em]', dark ? 'text-paper-soft/50' : 'text-ink-500')}>
+          <span className={cn('mt-1 text-[8px] font-semibold uppercase tracking-[0.22em]', dark ? 'text-snow/50' : 'text-ink-500')}>
             trading discipline
           </span>
         </span>

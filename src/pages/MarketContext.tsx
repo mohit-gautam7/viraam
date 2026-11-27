@@ -71,11 +71,11 @@ export default function MarketContext() {
           <div className="mb-2 text-[10px] text-ink-400">{sel?.provenance.license}</div>
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e8e0d0" />
-              <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#6b675f' }} />
-              <YAxis tick={{ fontSize: 10, fill: '#6b675f' }} domain={['auto', 'auto']} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--paper-line))" />
+              <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'rgb(var(--ink-500))' }} />
+              <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--ink-500))' }} domain={['auto', 'auto']} />
               <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8 }} />
-              <Line type="monotone" dataKey="close" stroke="#1F6F5C" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="close" stroke="rgb(var(--rust-500))" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>

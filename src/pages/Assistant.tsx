@@ -52,7 +52,7 @@ function AnswerBlock({ answer, onFollowUp }: { answer: AssistantAnswer; onFollow
       {answer.evidence.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {answer.evidence.map((e) => (
-            <span key={e.label} className="inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-white px-2.5 py-1 text-[9px] text-ink-500">
+            <span key={e.label} className="inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-soft px-2.5 py-1 text-[9px] text-ink-500">
               <span className="font-semibold text-ink-700">{e.label}</span>
               <span className="mono text-ink-600">{e.value}</span>
             </span>
@@ -229,7 +229,7 @@ export default function Assistant() {
                 placeholder="Ask why the month is red, what costs you money, or what to fix…"
                 autoComplete="off"
               />
-              <button type="submit" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-rust-500 text-white transition hover:bg-rust-600 disabled:opacity-40" disabled={!input.trim()} aria-label="Send question">
+              <button type="submit" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-rust-500 text-on-accent transition hover:bg-rust-600 disabled:opacity-40" disabled={!input.trim()} aria-label="Send question">
                 <Send className="h-4 w-4" />
               </button>
             </form>

@@ -2,10 +2,98 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --paper: #f6f2e9;
-  --ink: #121820;
-  --rust: #d2622c;
+:root,
+:root[data-theme='night'] {
+  --ink-950: 5 8 11;
+  --ink-900: 233 239 243;
+  --ink-800: 211 220 227;
+  --ink-700: 183 195 205;
+  --ink-600: 151 166 179;
+  --ink-500: 123 139 153;
+  --ink-400: 95 111 125;
+  --ink-300: 69 84 97;
+  --ink-200: 46 59 71;
+  --paper-DEFAULT: 10 16 22;
+  --paper-soft: 14 21 28;
+  --paper-card: 17 26 34;
+  --paper-deep: 24 35 45;
+  --paper-line: 31 44 56;
+  --rust-50: 13 38 33;
+  --rust-100: 16 51 41;
+  --rust-200: 23 80 63;
+  --rust-300: 35 128 95;
+  --rust-400: 60 196 143;
+  --rust-500: 79 227 166;
+  --rust-600: 123 237 190;
+  --rust-700: 169 244 212;
+  --teal-50: 12 34 41;
+  --teal-100: 15 47 56;
+  --teal-200: 22 74 87;
+  --teal-300: 34 121 138;
+  --teal-400: 56 179 201;
+  --teal-500: 92 207 226;
+  --teal-600: 138 223 238;
+  --teal-700: 181 237 246;
+  --gain: 69 212 154;
+  --loss: 242 119 122;
+  --gold: 242 194 107;
+  --warn: 242 194 107;
+  --gain-soft: 15 42 34;
+  --loss-soft: 46 21 24;
+  --warn-soft: 42 34 16;
+  --warn-line: 92 74 30;
+  --on-accent: 4 19 13;
+  --night: 7 11 15;
+  --snow: 233 239 243;
+  --night-2: 13 20 27;
+  --night-line: 30 42 53;
+  color-scheme: dark;
+}
+
+:root[data-theme='paper'] {
+  --ink-950: 11 15 20;
+  --ink-900: 18 24 32;
+  --ink-800: 27 36 48;
+  --ink-700: 41 53 68;
+  --ink-600: 70 86 106;
+  --ink-500: 102 120 142;
+  --ink-400: 132 148 167;
+  --ink-300: 170 182 196;
+  --ink-200: 207 215 224;
+  --paper-DEFAULT: 246 242 233;
+  --paper-soft: 251 248 242;
+  --paper-card: 255 253 248;
+  --paper-deep: 237 230 216;
+  --paper-line: 227 218 200;
+  --rust-50: 252 241 233;
+  --rust-100: 248 223 206;
+  --rust-200: 240 190 159;
+  --rust-300: 232 154 112;
+  --rust-400: 223 122 69;
+  --rust-500: 210 98 44;
+  --rust-600: 180 77 31;
+  --rust-700: 143 59 24;
+  --teal-50: 237 246 243;
+  --teal-100: 212 234 228;
+  --teal-200: 168 214 203;
+  --teal-300: 109 187 170;
+  --teal-400: 55 155 136;
+  --teal-500: 22 125 108;
+  --teal-600: 14 100 87;
+  --teal-700: 10 79 69;
+  --gain: 22 121 79;
+  --loss: 181 58 43;
+  --gold: 184 137 47;
+  --warn: 138 100 24;
+  --gain-soft: 234 245 239;
+  --loss-soft: 252 239 237;
+  --warn-soft: 252 245 229;
+  --warn-line: 232 201 138;
+  --on-accent: 255 255 255;
+  --night: 11 15 20;
+  --snow: 251 248 242;
+  --night-2: 18 24 32;
+  --night-line: 41 53 68;
   color-scheme: light;
 }
 
@@ -20,20 +108,20 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
+  background: rgb(var(--paper-DEFAULT));
+  color: rgb(var(--ink-900));
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss01';
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: #f0be9f;
-  color: #121820;
+  background: rgb(var(--rust-300) / 0.5);
+  color: rgb(var(--ink-900));
 }
 
 :focus-visible {
-  outline: 2px solid #b44d1f;
+  outline: 2px solid rgb(var(--rust-500));
   outline-offset: 2px;
 }
 
@@ -75,7 +163,7 @@ body {
     @apply btn bg-ink-900 text-paper-soft shadow-card hover:-translate-y-0.5 hover:bg-ink-800 hover:shadow-lift active:translate-y-0;
   }
   .btn-rust {
-    @apply btn bg-rust-500 text-white shadow-card hover:-translate-y-0.5 hover:bg-rust-600 hover:shadow-glow active:translate-y-0;
+    @apply btn bg-rust-500 text-on-accent shadow-card hover:-translate-y-0.5 hover:bg-rust-600 hover:shadow-glow active:translate-y-0;
   }
   .btn-ghost {
     @apply btn border border-paper-line bg-transparent text-ink-700 hover:border-ink-700 hover:bg-paper-deep/40;
@@ -84,7 +172,7 @@ body {
     @apply btn px-3 py-2 text-ink-600 hover:bg-paper-deep/60 hover:text-ink-900;
   }
   .input {
-    @apply w-full rounded-xl border border-paper-line bg-white px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-500/60 transition focus:border-rust-400 focus:outline-none focus:ring-2 focus:ring-rust-200;
+    @apply w-full rounded-xl border border-paper-line bg-paper-soft px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-500/60 transition focus:border-rust-400 focus:outline-none focus:ring-2 focus:ring-rust-200;
   }
   .select {
     @apply input appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2366788E%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-[length:12px] bg-[right_14px_center] bg-no-repeat pr-9;
@@ -93,7 +181,7 @@ body {
     @apply inline-flex items-center gap-1.5 rounded-full border border-paper-line bg-paper-soft px-2.5 py-1 text-[11px] font-medium text-ink-600;
   }
   .kbd {
-    @apply rounded border border-paper-line bg-white px-1.5 py-0.5 font-mono text-[10px] text-ink-500;
+    @apply rounded border border-paper-line bg-paper-soft px-1.5 py-0.5 font-mono text-[10px] text-ink-500;
   }
   .section-pad {
     @apply py-20 sm:py-28;
@@ -106,7 +194,7 @@ body {
   }
   .scroll-thin {
     scrollbar-width: thin;
-    scrollbar-color: #d8cfbe transparent;
+    scrollbar-color: rgb(var(--paper-line)) transparent;
   }
 }
 

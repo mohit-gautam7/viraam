@@ -128,7 +128,7 @@ export function Onboarding() {
             onClick={() => setWithDemo(true)}
             className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition ${withDemo ? 'border-teal-500 bg-teal-50' : 'border-paper-line hover:border-ink-300'}`}
           >
-            <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${withDemo ? 'bg-teal-500 text-white' : 'bg-paper-deep text-ink-500'}`}>
+            <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${withDemo ? 'bg-teal-500 text-on-accent' : 'bg-paper-deep text-ink-500'}`}>
               <Database className="h-4 w-4" />
             </span>
             <span>
@@ -141,7 +141,7 @@ export function Onboarding() {
             onClick={() => setWithDemo(false)}
             className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition ${!withDemo ? 'border-teal-500 bg-teal-50' : 'border-paper-line hover:border-ink-300'}`}
           >
-            <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${!withDemo ? 'bg-teal-500 text-white' : 'bg-paper-deep text-ink-500'}`}>
+            <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${!withDemo ? 'bg-teal-500 text-on-accent' : 'bg-paper-deep text-ink-500'}`}>
               <ShieldCheck className="h-4 w-4" />
             </span>
             <span>

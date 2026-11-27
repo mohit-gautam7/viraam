@@ -98,7 +98,7 @@ export default function Methodology() {
             <p className="mt-3 text-[11px] leading-5 text-ink-500">
               The 17 multiplier maps a typical breach load to the 0–100 range. It is a product judgement, not an empirically calibrated scale. A trade with two breaches contributes both weights. The score is clamped to 0–100.
             </p>
-            <div className="mt-3 rounded-lg border border-[#E8C98A] bg-[#FCF5E5] p-3 text-[10px] leading-5 text-[#7A5A18]">
+            <div className="mt-3 rounded-lg border border-warn-line bg-warn-soft p-3 text-[10px] leading-5 text-warn">
               A high score is not proof of profitability. A trader can follow every rule and still lose money. The score measures plan adherence only.
             </div>
           </Card>

@@ -235,7 +235,7 @@ export default function ScenarioLab() {
               </div>
             </div>
             {result.probProfit > 95 && (
-              <div className="mt-4 rounded-xl border border-[#E8C98A] bg-[#FCF5E5] px-4 py-3 text-[10px] leading-5 text-[#7A5A18]">
+              <div className="mt-4 rounded-xl border border-warn-line bg-warn-soft px-4 py-3 text-[10px] leading-5 text-warn">
                 A {pct(result.probProfit, 0)} chance of profit is a warning about the assumptions, not a promise.
                 These inputs imply an unusually strong edge; the model will compound an optimistic win rate into a
                 fantasy. Check the sample size and the 10th-percentile path before believing the median.

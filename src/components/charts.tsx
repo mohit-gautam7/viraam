@@ -43,14 +43,14 @@ export function EquityChart({ data, height = 250 }: { data: EquityPoint[]; heigh
         <AreaChart data={chart} margin={{ top: 12, right: 6, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="equityFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#167D6C" stopOpacity={0.24} />
-              <stop offset="100%" stopColor="#167D6C" stopOpacity={0.01} />
+              <stop offset="0%" stopColor="rgb(var(--teal-500))" stopOpacity={0.24} />
+              <stop offset="100%" stopColor="rgb(var(--teal-500))" stopOpacity={0.01} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="2 5" vertical={false} stroke="#E3DAC8" />
+          <CartesianGrid strokeDasharray="2 5" vertical={false} stroke="rgb(var(--paper-line))" />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 10, fill: '#66788E' }}
+            tick={{ fontSize: 10, fill: 'rgb(var(--ink-500))' }}
             axisLine={false}
             tickLine={false}
             minTickGap={46}
@@ -58,21 +58,21 @@ export function EquityChart({ data, height = 250 }: { data: EquityPoint[]; heigh
           />
           <YAxis
             tickFormatter={(v: number) => compactMoney(v)}
-            tick={{ fontSize: 10, fill: '#66788E' }}
+            tick={{ fontSize: 10, fill: 'rgb(var(--ink-500))' }}
             axisLine={false}
             tickLine={false}
             width={54}
           />
           <RTooltip content={<EquityTip />} />
-          <ReferenceLine y={0} stroke="#AAB6C4" strokeDasharray="3 4" />
+          <ReferenceLine y={0} stroke="rgb(var(--ink-400))" strokeDasharray="3 4" />
           <Area
             type="monotone"
             dataKey="cumulative"
-            stroke="#167D6C"
+            stroke="rgb(var(--teal-500))"
             strokeWidth={2}
             fill="url(#equityFill)"
             dot={false}
-            activeDot={{ r: 4, strokeWidth: 2, fill: '#FFFDF8' }}
+            activeDot={{ r: 4, strokeWidth: 2, fill: 'rgb(var(--paper-card))' }}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -107,10 +107,10 @@ export function ScenarioFan({ result, capital }: { result: ScenarioResult; capit
     <div className="h-[290px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="2 5" vertical={false} stroke="#E3DAC8" />
+          <CartesianGrid strokeDasharray="2 5" vertical={false} stroke="rgb(var(--paper-line))" />
           <XAxis
             dataKey="week"
-            tick={{ fontSize: 10, fill: '#66788E' }}
+            tick={{ fontSize: 10, fill: 'rgb(var(--ink-500))' }}
             axisLine={false}
             tickLine={false}
             minTickGap={40}
@@ -118,17 +118,17 @@ export function ScenarioFan({ result, capital }: { result: ScenarioResult; capit
           />
           <YAxis
             tickFormatter={(v: number) => compactMoney(v)}
-            tick={{ fontSize: 10, fill: '#66788E' }}
+            tick={{ fontSize: 10, fill: 'rgb(var(--ink-500))' }}
             axisLine={false}
             tickLine={false}
             width={58}
             domain={['auto', 'auto']}
           />
           <RTooltip content={<FanTip />} />
-          <ReferenceLine y={capital} stroke="#AAB6C4" strokeDasharray="4 4" label={{ value: 'start', fontSize: 9, fill: '#66788E', position: 'insideBottomRight' }} />
-          <Line type="monotone" dataKey="p90" name="90th percentile" stroke="#167D6C" strokeWidth={1.6} dot={false} />
-          <Line type="monotone" dataKey="p50" name="Median" stroke="#121820" strokeWidth={2.2} dot={false} />
-          <Line type="monotone" dataKey="p10" name="10th percentile" stroke="#B53A2B" strokeWidth={1.6} strokeDasharray="4 3" dot={false} />
+          <ReferenceLine y={capital} stroke="rgb(var(--ink-400))" strokeDasharray="4 4" label={{ value: 'start', fontSize: 9, fill: 'rgb(var(--ink-500))', position: 'insideBottomRight' }} />
+          <Line type="monotone" dataKey="p90" name="90th percentile" stroke="rgb(var(--teal-500))" strokeWidth={1.6} dot={false} />
+          <Line type="monotone" dataKey="p50" name="Median" stroke="rgb(var(--ink-900))" strokeWidth={2.2} dot={false} />
+          <Line type="monotone" dataKey="p10" name="10th percentile" stroke="rgb(var(--loss))" strokeWidth={1.6} strokeDasharray="4 3" dot={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>

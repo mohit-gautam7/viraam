@@ -73,16 +73,16 @@ NIFTY 24800 CE,Index Options,SELL,75,110,2026-11-02 10:15`;
     expect(trade.durationMin).toBe(45);
   });
 
-  it('splits a sell across multiple buys', () => {
+  it('aggregates a scale-in into one round trip (flat to flat)', () => {
     const text = `symbol,segment,trade_type,quantity,price,order_execution_time
 NIFTY,Index Futures,BUY,40,100,2026-11-02 09:30
 NIFTY,Index Futures,BUY,60,102,2026-11-02 09:45
 NIFTY,Index Futures,SELL,100,105,2026-11-02 10:30`;
     const result = parseZerodhaTradebook(text);
-    expect(result.trades).toHaveLength(2);
-    expect(result.trades.map((t) => t.qty)).toEqual([40, 60]);
-    expect(result.trades[0].grossPnl).toBe(200);
-    expect(result.trades[1].grossPnl).toBe(180);
+    expect(result.trades).toHaveLength(1);
+    expect(result.trades[0].qty).toBe(100);
+    expect(result.trades[0].entry).toBe(101.2);
+    expect(result.trades[0].grossPnl).toBe(380);
   });
 
   it('reports open or unmatched fills instead of inventing a trade', () => {

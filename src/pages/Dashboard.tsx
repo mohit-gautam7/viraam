@@ -194,7 +194,7 @@ export default function Dashboard() {
 
       <section className={cn('flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-4 sm:p-5', showPositive ? 'border-teal-200 bg-teal-50/60' : 'border-rust-200 bg-gradient-to-r from-rust-50 to-paper-card')}>
         <div className="flex items-start gap-3">
-          <span className={cn('mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl', showPositive ? 'bg-teal-500 text-white' : 'bg-rust-500 text-white')}>
+          <span className={cn('mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl', showPositive ? 'bg-teal-500 text-on-accent' : 'bg-rust-500 text-on-accent')}>
             {showPositive ? <ShieldCheck className="h-4 w-4" /> : <CircleAlert className="h-4 w-4" />}
           </span>
           <div>

@@ -139,7 +139,7 @@ export default function RiskChecker() {
   const verdictMeta = {
     PASS: { icon: CheckCircle2, label: 'Within your rules', color: 'text-teal-700', bg: 'bg-teal-50', border: 'border-teal-200', rail: 'bg-teal-500' },
     CAUTION: { icon: AlertTriangle, label: 'Edge case — slow down', color: 'text-rust-700', bg: 'bg-rust-50', border: 'border-rust-200', rail: 'bg-rust-500' },
-    BLOCK: { icon: XCircle, label: 'Outside your rules', color: 'text-loss', bg: 'bg-[#FCEFED]', border: 'border-loss/20', rail: 'bg-loss' },
+    BLOCK: { icon: XCircle, label: 'Outside your rules', color: 'text-loss', bg: 'bg-loss-soft', border: 'border-loss/20', rail: 'bg-loss' },
   }[verdict];
   const VerdictIcon = verdictMeta.icon;
 
@@ -203,7 +203,7 @@ export default function RiskChecker() {
                     key={d}
                     type="button"
                     onClick={() => setDirection(d)}
-                    className={cn('rounded-lg py-2 text-xs font-semibold transition', direction === d ? d === 'Long' ? 'bg-teal-600 text-white' : 'bg-loss text-white' : 'text-ink-500 hover:text-ink-900')}
+                    className={cn('rounded-lg py-2 text-xs font-semibold transition', direction === d ? d === 'Long' ? 'bg-teal-500 text-on-accent' : 'bg-loss text-paper' : 'text-ink-500 hover:text-ink-900')}
                   >
                     {d}
                   </button>
@@ -262,7 +262,7 @@ export default function RiskChecker() {
             <div className="p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className={cn('grid h-11 w-11 place-items-center rounded-xl bg-white/80', verdictMeta.color)}>
+                  <span className={cn('grid h-11 w-11 place-items-center rounded-xl bg-paper-card/80', verdictMeta.color)}>
                     <VerdictIcon className="h-5 w-5" />
                   </span>
                   <div>
@@ -297,7 +297,7 @@ export default function RiskChecker() {
             <div className="space-y-2.5">
               {checks.map((c) => (
                 <div key={c.label} className="flex items-start gap-2.5">
-                  <span className={cn('mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full', c.status === 'pass' ? 'bg-teal-100 text-teal-700' : c.status === 'warn' ? 'bg-rust-100 text-rust-700' : 'bg-[#FCEFED] text-loss')}>
+                  <span className={cn('mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full', c.status === 'pass' ? 'bg-teal-100 text-teal-700' : c.status === 'warn' ? 'bg-rust-100 text-rust-700' : 'bg-loss-soft text-loss')}>
                     {c.status === 'pass' ? <Check className="h-2.5 w-2.5" strokeWidth={3} /> : c.status === 'warn' ? <AlertTriangle className="h-2.5 w-2.5" /> : <XCircle className="h-2.5 w-2.5" />}
                   </span>
                   <div className="min-w-0">

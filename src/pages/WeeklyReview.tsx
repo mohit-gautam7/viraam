@@ -260,7 +260,7 @@ export default function WeeklyReview() {
                       checked ? 'border-teal-200 bg-teal-50/60' : 'border-paper-line bg-paper-card hover:border-ink-200',
                     )}
                   >
-                    <span className={cn('mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border', checked ? 'border-teal-500 bg-teal-500 text-white' : 'border-paper-line bg-white')}>
+                    <span className={cn('mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border', checked ? 'border-teal-500 bg-teal-500 text-on-accent' : 'border-paper-line bg-paper-soft')}>
                       {checked && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
                     </span>
                     <span className={cn('text-[11px] leading-5', checked ? 'text-ink-700' : 'text-ink-600')}>{item}</span>

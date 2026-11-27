@@ -410,7 +410,7 @@ export default function Journal() {
                       <button type="button" onClick={() => openEdit(t)} className="grid h-7 w-7 place-items-center rounded-md text-ink-500 hover:bg-paper-deep hover:text-ink-900" aria-label={`Edit ${t.symbol}`}>
                         <Pencil className="h-3 w-3" />
                       </button>
-                      <button type="button" onClick={() => setDeleteId(t.id)} className="grid h-7 w-7 place-items-center rounded-md text-ink-500 hover:bg-[#FCEFED] hover:text-loss" aria-label={`Delete ${t.symbol}`}>
+                      <button type="button" onClick={() => setDeleteId(t.id)} className="grid h-7 w-7 place-items-center rounded-md text-ink-500 hover:bg-loss-soft hover:text-loss" aria-label={`Delete ${t.symbol}`}>
                         <Trash2 className="h-3 w-3" />
                       </button>
                     </div>
@@ -518,7 +518,7 @@ export default function Journal() {
           <button type="button" className="btn-ghost" onClick={() => setDeleteId(null)}>Cancel</button>
           <button
             type="button"
-            className="btn bg-loss text-white hover:bg-loss/90"
+            className="btn bg-loss text-paper hover:bg-loss/90"
             onClick={() => {
               if (deleteId) deleteTrade(deleteId);
               setDeleteId(null);
@@ -636,7 +636,7 @@ function TradeFormModal({
         )}
 
         {errors.length > 0 && (
-          <div className="rounded-xl border border-loss/20 bg-[#FCEFED] p-3">
+          <div className="rounded-xl border border-loss/20 bg-loss-soft p-3">
             {errors.map((e) => <div key={e} className="text-[10px] text-loss">{e}</div>)}
           </div>
         )}
