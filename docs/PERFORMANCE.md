@@ -48,3 +48,31 @@
 - Virtualise the journal table for > 5,000 trades.
 - Compress the demo dataset (currently ~144 trades, fine).
 - Run Lighthouse CI in the pipeline (not wired yet).
+
+## v2 measurements — 28 Nov 2026
+
+Lighthouse 12, headless Chrome, landing page.
+
+| Run | Perf | A11y | Best practices | SEO | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|
+| Live, desktop | 96 | 100 | 100 | 100 | 0.7 s | 0.8 s | 140 ms | 0 |
+| Live, mobile (before bundle fix) | 65 | 100 | 100 | 100 | 3.9 s | 4.3 s | 310 ms | 0 |
+| Pages build, mobile (after fix, run 1) | 81 | 100 | 100 | 100 | 2.6 s | 3.3 s | 330 ms | 0 |
+| Pages build, mobile (after fix, run 2) | 83 | 100 | 100 | 100 | 2.6 s | 3.3 s | 270 ms | 0 |
+
+Mobile uses Lighthouse's simulated slow 4G and 4× CPU throttling; these are lab numbers, not field data.
+
+### What changed
+
+1. Object-form `manualChunks` had folded React and Vite's preload helper into the `three` chunk, so the entry preloaded 1.1 MB of three.js plus recharts. Path-based chunks and a `vendor` chunk fixed it (`vite.config.ts`).
+2. Landing is in the entry bundle (no second request); the app shell and all app routes are lazy.
+3. No animation library on the landing path (IntersectionObserver + CSS reveal).
+4. The 3D surface maths runs in `requestIdleCallback` after first paint; the canvas renders on demand and pauses offscreen; DPR capped at 1.5.
+
+### Bundle (gzip)
+
+Entry: index 51 KB + vendor 96 KB + CSS 18 KB. Lazy: three 244 KB, recharts 135 KB, Scenario Lab 12 KB, Replay 7 KB, Import (+ papaparse, zod) 25 KB.
+
+### Not reached
+
+Mobile performance 90: React + router remain ~96 KB gz on the critical path. Next step would be prerendering the landing HTML.

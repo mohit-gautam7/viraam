@@ -1,43 +1,28 @@
 # TASKS.md
 
-## Done
+## Done — v2 (28 Nov 2026)
 
-- [x] Read assignment; copy to project root
-- [x] Verify environment (Node, Python, Chrome, Playwright)
-- [x] `npm install` (436 packages)
-- [x] Download SEBI PDFs; extract text
-- [x] Verify SEBI/NSE figures
-- [x] Gather 35+ real user discussions with URLs and dates
-- [x] Competitor pricing research (TradeZella, TradesViz, Edgewonk, Tradervue, India players)
-- [x] Brand decision: Viraam (working name)
-- [x] Scaffold Vite + React + TS + Tailwind + router + Zustand + tests
-- [x] Types, format, rules engine, analytics, scenario, import, assistant, demo data
-- [x] All routes and components
-- [x] 3D hero (lazy, fallback, reduced-motion)
-- [x] Fix DialogClose crash; sidebar progress bar
-- [x] Dashboard verdict variance; weekly review honesty fixes
-- [x] Rules engine: loss-streak reachable
-- [x] 45 unit tests (all green)
-- [x] 8 E2E tests (all green)
-- [x] Typecheck + build clean
-- [x] Research, competitors, market sizing, PRD, roadmap, GTM, risk, metrics, design, testing, performance, security docs
-- [x] Financial model `.xlsx`
-- [x] Root control files (AGENTS, PROJECT_PLAN, TASKS, STATUS, HANDOFF, DECISIONS)
-- [x] README
+- [x] Git checkpoint of OpenCode baseline; source pushed to `main`
+- [x] Versioned NSE charges engine + hand-computed fixtures
+- [x] Two-way FIFO executions, reconciliation, mapping UI, Zerodha preset, sample tradebook, undo, re-import protection
+- [x] Analytics correctness: capital-based drawdown %, profit factor ∞/N/A, discipline score v2
+- [x] Demo: real charges, no negative premiums
+- [x] Isolation Forest + leakage test + evaluation report + model card
+- [x] Scenario Lab: historical what-if, presets, save/rename/duplicate/compare/export, bootstrap + stress, 3D surface + 2D table
+- [x] Replay page with evidence panel and optional user OHLC
+- [x] Assistant intents with citations; risk checker charges; multi-leg strategy grouping
+- [x] Dark premium landing (3D, interactive preview, evidence, comparison, FAQ, repeated CTA)
+- [x] Theme tokens (night/paper), Simple/Advanced, command palette
+- [x] E2E rewrite (20) + axe; accessibility fixes; mobile overflow fix
+- [x] Performance: chunking fix, lazy shell (mobile Lighthouse 65 → 81–83)
+- [x] GitHub Pages route entrypoints; deployed and verified live
+- [x] Docs: README, ARCHITECTURE, MODEL_CARD, ML_EVALUATION, AUDIT, TEST_REPORT, USER_PAIN_POINTS, COMPETITORS, RESEARCH update, DATA_SOURCES, PERFORMANCE, SECURITY, CHANGELOG, DECISIONS
 
-## Done (this pass)
+## Next
 
-- [x] Two-page A4 submission PDF + source (`submission/viraam-two-page.pdf`, 2 pages)
-- [x] Screenshots at required viewports (`screenshots/`, 16 files)
-- [x] ZIP (`../Viraam-submission.zip`, 2.8 MB, excludes node_modules/dist/caches/secrets/raw PDFs)
-- [x] ESLint config + lint pass (0 errors, 9 warnings)
-- [x] Financial model `.xlsx` rebuilt with corrected formula references
-
-## Pending / blocked
-
-- [ ] Deployed URL — blocked on user authorisation (Vercel logged out; no repo created)
-- [ ] Trademark clearance for "Viraam" — not performed
-- [ ] Lighthouse / axe automated runs — not wired
-- [ ] Short-trade (sell-first) Zerodha import — P1
-- [ ] Broker OAuth sync — P1
-- [ ] Paid tier / Razorpay — P1
+- [ ] Real-user tradebook validation vs contract notes (P0)
+- [ ] Verified presets for Upstox / Dhan / Angel One / Groww from official sample exports (P1)
+- [ ] Anomaly false-positive feedback ("this was planned") (P1)
+- [ ] Exercise/assignment and corporate-action handling (P1)
+- [ ] Prerender landing for mobile performance ≥ 90 (P2)
+- [ ] Trademark search for "VIRAAM" (P2)

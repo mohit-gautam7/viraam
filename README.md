@@ -1,78 +1,72 @@
-# Viraam
+# VIRAAM
 
-Evidence-backed trading discipline analytics for Indian retail traders. A fully functional, local-first web prototype plus the research, market sizing, financial model and submission documents for the Product Manager assignment (Option B).
+**Pause. Reflect. Trade with discipline.** An evidence-backed trading-discipline workspace for Indian retail traders: reconciled tradebook imports, real NSE charges, explainable behaviour analytics, an in-browser anomaly model, a Scenario Lab that replays your own history under better rules, and a pre-trade risk check.
 
-**This is decision support, not stock tips. No recommendations, no order execution, no guaranteed returns.**
+- **Live:** https://mohit-gautam7.github.io/viraam/ (no sign-up, no API key; "Launch Live App" loads a labelled synthetic demo)
+- **Source:** https://github.com/mohit-gautam7/viraam (`main` = source, `gh-pages` = build)
+
+> Decision support only. No stock tips, no order execution, no return promises. Demo data is synthetic and labelled everywhere.
+
+## What it does
+
+| Area | Highlights |
+|---|---|
+| Import & reconcile | Zerodha Console tradebook (verified schema) or any broker fill CSV via column mapping; closed-trade template; FIFO in both directions with partial fills, scale-ins, reversals and open positions; duplicate and re-import protection; reconciliation report (FIFO P&L vs a cash-flow check, quantity balance, calculated vs reported charges); import history with undo |
+| Charges | Versioned NSE schedule (brokerage, STT, exchange, SEBI, stamp duty, GST) verified against zerodha.com/charges on 28 Nov 2026; per-order brokerage apportioned across partial fills |
+| Analytics | Net P&L after charges, capital-based drawdown %, profit factor (∞ / N/A, never a fake number), expectancy, R, hour and weekday views; discipline score v2 with documented components and weekly trend |
+| Behaviour | Rule engine (9 rules), patterns with trade-ID evidence, Isolation Forest model card, z-score baseline; each insight labelled rule / statistical / ML |
+| Scenario Lab | Historical what-if (trade cap, loss cap, cooldown, streak stop, risk cap, hours, cost and slippage stress) with avoided losers and missed winners; block-bootstrap Monte Carlo with stress tests; rotatable 3D risk surface plus 2D table; parametric assumption model; save, rename, duplicate, compare and export scenarios |
+| Replay | Session playback (play/pause, speed, scrub, step) with entry, exit and breach markers and no future data; optional user-uploaded OHLC candles; "Why was it flagged?" evidence panel |
+| Assistant | Deterministic intent router (14 suggested questions) with cited trade IDs that open in Replay. No LLM |
+| Also | Pre-trade risk checker with charges at stop and target; journal with multi-leg strategy grouping; weekly review; command palette (Ctrl K); Simple / Advanced modes; dark (default) and paper themes; local export and delete |
 
 ## Quick start
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
+npm run dev            # http://localhost:5173
 ```
-
-Open http://localhost:5173 and click "Open the 90-day demo" to load the synthetic journal.
 
 ## Scripts
 
 | Script | What it does |
-|--------|--------------|
+|---|---|
 | `npm run dev` | Vite dev server |
-| `npm run build` | Typecheck + production build |
-| `npm run preview` | Serve the production build |
-| `npm run typecheck` | `tsc -b --noEmit` |
-| `npm run lint` | ESLint |
+| `npm run build` | Typecheck + production build (base `/`) |
+| `npm run build:pages` | GitHub Pages build (base `/viraam/`) + per-route entrypoints |
+| `npm run typecheck` / `npm run lint` | `tsc -b --noEmit` / ESLint |
 | `npm run test` | Vitest unit tests |
-| `npm run test:e2e` | Playwright E2E (builds + serves) |
-| `npm run screenshots` | Capture screenshots (needs preview on :4173) |
+| `npm run test:e2e` | Playwright E2E + axe (builds and serves on :4173) |
+| `ML_REPORT=1 npx vitest run src/lib/mlEval.report.test.ts` | Reproduce the ML evaluation JSON |
 | `npm run pdf` | Build the two-page A4 submission PDF |
 | `python scripts/build_model.py` | Rebuild the financial model `.xlsx` |
 
-## Stack
+## Verified status (28 Nov 2026)
 
-React 19 + TypeScript + Vite 7, Tailwind 3.4, React Router 7, Zustand (persist), Recharts, Motion, Radix, PapaParse, Zod, React Three Fiber + Drei, Vitest, Playwright.
-
-## Repository layout
-
-- `src/` — application source
-- `e2e/` — Playwright tests
-- `docs/` — research, PRD, roadmap, GTM, risk, metrics, design, testing, performance, security
-- `model/` — financial model (`.xlsx`) and builder
-- `research/raw/` — SEBI PDFs + extracted text
-- `screenshots/` — captured screenshots (tmp during dev)
-- `submission/` — two-page A4 submission source + PDF
-- `scripts/` — build helpers
+- Unit tests: **88 passed** (+1 opt-in report test). E2E: **20 passed** (desktop Chrome + Pixel 7) including axe scans with 0 serious/critical violations.
+- Typecheck clean; ESLint 0 errors (14 warnings, listed in `TEST_REPORT.md`).
+- Lighthouse on the live landing: desktop **96 / 100 / 100 / 100**; mobile (simulated slow 4G) **81–83 / 100 / 100 / 100** (performance / accessibility / best practices / SEO).
 
 ## Deployment
 
-The app is a static SPA. Deploy the `dist/` folder to any static host (Vercel, Netlify, Cloudflare Pages, GitHub Pages). No environment variables, no backend.
-
 ```bash
-npm run build
-# upload dist/ to your host
+npm run build:pages
+# copy dist/ (excluding any .git folder) to the gh-pages branch and push
 ```
 
-Live deployment: https://mohit-gautam7.github.io/viraam/ (GitHub Pages, gh-pages branch). Source: https://github.com/mohit-gautam7/viraam
-
-## Data & privacy
-
-All data stays in the browser (`localStorage`). No accounts, no network calls from the app, no analytics. Export (CSV/JSON) and delete are available in Settings.
+Direct loads of `/viraam/app/<route>` return HTTP 200 via generated route entrypoints; unknown paths return 404 with the app's NotFound page.
 
 ## Documentation
 
-- `docs/RESEARCH.md` — 35 verified user discussions + SEBI/NSE data + assumptions
-- `docs/COMPETITORS.md` — competitor matrix
-- `docs/MARKET_SIZING.md` — bottom-up TAM/SAM/SOM
-- `docs/PRD.md` — product requirements
-- `docs/ROADMAP.md` — RICE-prioritised roadmap
-- `docs/GTM.md` — go-to-market, first 1,000 users
-- `docs/RISK_REGISTER.md` — product + security risks
-- `docs/METRICS.md` — success metrics
-- `docs/DESIGN.md` — design system
-- `docs/TESTING.md` — test inventory and results
-- `docs/PERFORMANCE.md` — performance report
-- `docs/SECURITY.md` — security report
-- `AGENTS.md`, `PROJECT_PLAN.md`, `TASKS.md`, `STATUS.md`, `HANDOFF.md`, `DECISIONS.md` — project control files
+`docs/ARCHITECTURE.md` · `MODEL_CARD.md` · `docs/ML_EVALUATION.md` · `DATA_SOURCES.md` · `AUDIT.md` · `TEST_REPORT.md` · `docs/USER_PAIN_POINTS.md` · `docs/RESEARCH.md` · `docs/COMPETITORS.md` · `docs/PRD.md` · `docs/DESIGN.md` · `docs/PERFORMANCE.md` · `docs/SECURITY.md` · `docs/TESTING.md` · `docs/MARKET_SIZING.md` · `docs/GTM.md` · `docs/METRICS.md` · `docs/ROADMAP.md` · `docs/RISK_REGISTER.md` · control files `AGENTS.md`, `STATUS.md`, `TASKS.md`, `HANDOFF.md`, `DECISIONS.md`, `CHANGELOG.md`.
+
+## Privacy
+
+All data stays in this browser's `localStorage`. No accounts, no server, no analytics. CSV exports escape spreadsheet formulas. Export or delete everything from Settings.
+
+## Limitations
+
+See `AUDIT.md` (Open items) and `STATUS.md`. Notably: only Zerodha's export schema is verified (other brokers use column mapping); no live or licensed market data (Market Context is a labelled synthetic sample; Replay candles come only from user-uploaded OHLC); the anomaly model is unsupervised and unstable below ~120 trades; "VIRAAM" is a working name, not trademark-cleared.
 
 ## License
 

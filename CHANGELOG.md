@@ -1,5 +1,19 @@
 # CHANGELOG.md
 
+## v2.1 — 28 Nov 2026 (Claude Code pass)
+
+### Added
+- Versioned NSE charges engine; two-way FIFO execution import with reconciliation, column mapping, sample tradebook, import history and undo.
+- Isolation Forest anomaly model with model card, evaluation report and leakage test.
+- Scenario Lab: historical what-if, scenario save/compare/export, block-bootstrap Monte Carlo with stress tests, 3D risk surface with 2D table.
+- Replay page with evidence panel and optional user OHLC.
+- Assistant intents with trade-ID citations; risk-checker charges; multi-leg strategy grouping; command palette; Simple/Advanced mode; night/paper themes.
+- Dark premium landing with live 3D risk landscape, interactive what-if preview and evidence example.
+- E2E suite rewritten (20) with axe scans; docs: ARCHITECTURE, ML_EVALUATION, USER_PAIN_POINTS.
+
+### Fixed
+- Flat-rate and random charges; long-only import; negative demo premiums; drawdown % formula; profit factor sentinels; 404 SEBI link; contrast and labelling issues; mobile overflow; Pages deep-link 404s; three.js preloaded on first paint.
+
 ## v2.0 — 28 Nov 2026
 
 ### Added

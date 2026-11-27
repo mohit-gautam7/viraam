@@ -30,3 +30,18 @@ Rejected "TradeLens AI" (tradelens.app exists), "Niyam" (crypto exchange), "Sany
 ## D14 — No paid ads until activation > 40% and payback < 3 months.
 
 ## D15 — E2E tests use the `SYNTHETIC DEMO` badge (not the headline) for stable demo-load assertion.
+
+## v2 decisions (28 Nov 2026)
+
+## D16 — Keep the stack; add no runtime dependencies. Only `@axe-core/playwright` (dev) was added.
+## D17 — Charges: versioned schedule keyed by trade date; statutory rates from zerodha.com/charges (read 28 Nov 2026); Zerodha brokerage as the default broker model; the Oct-2024 schedule is kept but marked unverified.
+## D18 — A round trip is flat → flat per instrument (FIFO both directions). Scale-ins aggregate; reversals split; open lots are reported, never imported as trades.
+## D19 — Only the Zerodha schema is a preset (verified). Other brokers use column mapping rather than guessed presets.
+## D20 — ML: Isolation Forest implemented in TypeScript (no ONNX/TF.js), pre-trade features only, chronological split, no invented labels; z-score kept as a labelled statistical baseline.
+## D21 — Scenario Lab historical what-if is a mechanical filter and says so; bootstrap uses blocks of 5 to keep streaks.
+## D22 — Replay never fabricates candles; candles appear only from user-uploaded OHLC.
+## D23 — Dark "night" theme is the default; the original paper design is kept as a light theme via CSS-variable tokens.
+## D24 — No LLM: the deterministic assistant with citations meets the brief without sending private data anywhere.
+## D25 — GitHub Pages kept (no migration); per-route `index.html` entrypoints give HTTP 200 deep links.
+## D26 — Landing is in the entry bundle and the app shell is lazy; three.js and recharts only load on routes that use them.
+## D27 — Multi-leg strategies are grouped only by user confirmation; max loss is not computed without confirmed contract details.

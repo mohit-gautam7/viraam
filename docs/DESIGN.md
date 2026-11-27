@@ -1,5 +1,16 @@
 # Design system — Viraam
 
+## v2 design system (28 Nov 2026)
+
+- **Themes via tokens:** colours are CSS variables (`src/index.css`) consumed by Tailwind (`rgb(var(--token) / alpha)`). `night` (default): navy/charcoal surfaces `#0A1016 → #18232D`, off-white text `#E9EFF3`, emerald accent `#4FE3A6` (`rust-*` tokens now hold the accent scale), gain `#45D49A`, loss `#F2777A`, amber `#F2C26B`. `paper`: the original warm light palette with rust accent.
+- **Always-dark surfaces** (sidebar) use fixed `night` / `snow` tokens so they stay dark in both themes.
+- **Contrast:** muted text tokens were raised so axe reports 0 serious/critical violations on tested pages.
+- **Type:** Manrope (display), Inter (UI), JetBrains Mono for all numbers.
+- **Motion:** 150–300 ms transform/opacity transitions; reveal-on-scroll via IntersectionObserver; respects `prefers-reduced-motion` and the in-app reduced-motion setting; no splash screens.
+- **3D:** only data-driven surfaces (risk per trade × volatility → median max drawdown), lazy, on-demand rendering, WebGL guard with 2D fallback, never blocking content or CTA.
+- **Primary CTA:** "Launch Live App", 56–64 px tall, emerald, arrow micro-motion, visible focus ring, repeated in header and at page end.
+- **References studied:** the PDF concept sheets (landing, dashboard, Scenario Lab, replay, 3D surface). Layouts were reimplemented as working components, not pasted images.
+
 ## 1. Principles
 
 1. **Verdict first.** Every screen leads with a sentence, not a chart.

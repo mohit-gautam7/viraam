@@ -1,26 +1,17 @@
 # STATUS.md
 
-**Last updated:** 27 November 2026
+**Last updated:** 28 Nov 2026 (Claude Code v2 pass)
 
 ## Current state
 
-- App: fully functional local-first prototype. All 11 routes render. Demo loads 144 synthetic trades.
-- Tests: 45 unit (green) + 8 E2E (green). Typecheck and build clean.
-- Docs: research, competitors, market sizing, PRD, roadmap, GTM, risk, metrics, design, testing, performance, security, root control files complete.
-- Financial model: `model/Viraam-Financial-Model.xlsx` (assumptions, market sizing, unit economics, 3 scenarios, sources).
-- Submission: two-page A4 PDF built (`submission/viraam-two-page.pdf`, verified 2 pages via pypdf).
-- Screenshots: 16 final captures in `screenshots/` (1440, 1920, 834, 390, 360 + per-route at 1440).
-- Deployment: LIVE at https://mohit-gautam7.github.io/viraam/ (GitHub Pages, gh-pages branch). Repo: https://github.com/mohit-gautam7/viraam
-- ZIP: `../Viraam-submission.zip` (2.8 MB).
+- **Live:** https://mohit-gautam7.github.io/viraam/ (gh-pages `2f7de7e`). **Source:** `main` on https://github.com/mohit-gautam7/viraam.
+- v2 shipped: dark premium landing with live 3D risk landscape and interactive what-if; versioned charges; two-way FIFO import with reconciliation, mapping, undo; Isolation Forest with model card; Scenario Lab (what-if, bootstrap, stress, 3D surface); Replay; assistant citations; multi-leg grouping; command palette; Simple/Advanced; dark/paper themes.
+- Tests: typecheck clean; lint 0 errors; 88 unit + 20 E2E pass (axe included). Lighthouse desktop 96/100/100/100, mobile 81–83/100/100/100.
 
-## Known issues
+## Known issues / limits
 
-- Zerodha import is long-only (buy→sell).
-- `npm run lint` has no config yet (eslint.config.js missing).
-- `npm run screenshots` and `npm run pdf` reference scripts that do not yet exist.
-- Brand/trademark clearance not performed.
-- Lighthouse/axe not run.
+See `AUDIT.md` → Open. Main ones: unverified non-Zerodha broker schemas (mapping instead); no licensed market data; ML unstable below ~120 trades; mobile performance < 90; trademark not cleared.
 
 ## Next action
 
-Build the two-page A4 submission PDF and the supporting screenshot set, then package the ZIP.
+Recruit 5–10 Indian F&O traders to import real tradebooks (privacy-preserving, on their device) and validate reconciliation against contract notes; add a "this was planned" false-positive button to the anomaly panel.

@@ -8,6 +8,7 @@ Viraam is a local-first, deterministic trading-discipline analytics web app for 
 
 1. **Do not add stock recommendations, price targets, or order execution.** The product is decision support only.
 2. **Do not add a backend, accounts, or paid AI APIs** without an explicit decision recorded in `DECISIONS.md`.
+9. **Deploy with `npm run build:pages`** and copy `dist/` without its `.git` folder.
 3. **Do not fabricate data.** Research claims need a source URL + date. Synthetic demo data must be labelled `SYNTHETIC DEMO`.
 4. **Do not remove tests** to make a build pass. Fix the code.
 5. **Keep `tsc --noEmit` and `npm run build` green** after every change.
@@ -25,7 +26,12 @@ See `README.md` §Scripts.
 - `src/lib/rules.ts` — rule engine (`evaluateTrade`, `annotateTrades`)
 - `src/lib/analytics.ts` — `computeAnalytics`, `weeklyGroups`, `weekStats`, `lastNDays`, `filterByRange`
 - `src/lib/scenario.ts` — seeded Monte Carlo
-- `src/lib/import.ts` — CSV parsers (generic + Zerodha)
+- `src/lib/import.ts` — CSV read, column mapping, Zerodha preset, closed-trade template
+- `src/lib/charges.ts` — versioned NSE charges
+- `src/lib/executions.ts` — two-way FIFO + reconciliation
+- `src/lib/isolationForest.ts` — anomaly model (see MODEL_CARD.md)
+- `src/lib/whatIf.ts` — historical what-if, bootstrap, risk surface
+- Full map: `docs/ARCHITECTURE.md`
 - `src/lib/assistant.ts` — deterministic assistant
 - `src/lib/demo.ts` — synthetic 144-trade dataset
 - `src/store/useStore.ts` — Zustand persisted state

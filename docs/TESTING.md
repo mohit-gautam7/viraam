@@ -42,3 +42,7 @@ npm run build       # tsc --noEmit && vite build
 - Zerodha import is long-only (buy→sell). Short round trips are reported as unmatched.
 - Weekly review test depends on the demo headline; if the headline copy changes, the E2E selector must update (we use the `SYNTHETIC DEMO` badge instead).
 - Playwright uses the installed Chrome channel; CI must have Chrome.
+
+## v2 — 28 Nov 2026
+
+See `TEST_REPORT.md` for exact commands and results: 88 unit, 20 E2E (incl. axe), Lighthouse. Hand-computed financial fixtures live in `src/lib/executions.test.ts`; the ML evaluation is reproducible with `ML_REPORT=1 npx vitest run src/lib/mlEval.report.test.ts`.

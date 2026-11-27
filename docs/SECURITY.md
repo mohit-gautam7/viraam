@@ -40,3 +40,11 @@ Client-side only. No backend, no authentication, no database, no secrets. Data l
 - Never send user data off the device.
 - Never claim guaranteed returns or "edge".
 - Never store credentials.
+
+## v2 additions — 28 Nov 2026
+
+- CSV export uses `Papa.unparse(..., { escapeFormulae: true })`: cells starting with `= + - @` are prefixed to prevent spreadsheet formula injection.
+- Import limits: 8 MB per file, 50,000 rows; OHLC upload 1 MB. Every row is validated; invalid rows are listed, never silently dropped.
+- No `dangerouslySetInnerHTML`; all imported strings render as text.
+- Still no network calls for user data, no secrets in the bundle, no broker credentials, no order execution.
+- The public repo's `main` branch was scanned for tokens and keys before the first push (none found).
