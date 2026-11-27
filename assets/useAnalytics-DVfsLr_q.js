@@ -1,0 +1,1 @@
+import{b as o}from"./charts-CrZim9X6.js";import{u as r,a as c,Y as u}from"./index-rmuhpXl3.js";function m(){const t=r(e=>e.trades),a=r(e=>e.rules),s=o.useMemo(()=>c(t,a),[t,a]),n=o.useMemo(()=>u(t,s,a.capital),[t,s,a.capital]);return{trades:t,rules:a,annotated:s,analytics:n}}export{m as u};
