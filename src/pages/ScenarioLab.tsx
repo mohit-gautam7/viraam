@@ -329,7 +329,7 @@ function WhatIfPanel() {
                   <th className="py-2 pr-3 text-right font-semibold">Max DD</th>
                   <th className="py-2 pr-3 text-right font-semibold">Skipped</th>
                   <th className="py-2 pr-3 text-right font-semibold">Avoided / missed</th>
-                  <th className="py-2 text-right font-semibold"><span className="sr-only">Actions</span></th>
+                  <th className="relative py-2 text-right font-semibold"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

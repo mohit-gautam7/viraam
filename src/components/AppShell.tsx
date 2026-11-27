@@ -118,13 +118,13 @@ export function AppShell() {
       </div>
       <div className="mx-4 rounded-xl border border-snow/10 bg-snow/[0.04] p-3.5">
         <div className="flex items-center justify-between">
-          <div className="label !text-snow/40">Discipline score</div>
-          <span className="text-[9px] font-semibold uppercase tracking-[0.1em] text-teal-300">7 days</span>
+          <div className="label !text-snow/65">Discipline score</div>
+          <span className="text-[9px] font-semibold uppercase tracking-[0.1em] text-rust-400">7 days</span>
         </div>
         <div className="mt-2">
           <div className="font-display text-2xl font-semibold tracking-[-0.04em] text-snow">
             {analytics.summary.totalTrades ? analytics.summary.disciplineScore : '—'}
-            <span className="text-sm text-snow/30">/100</span>
+            <span className="text-sm text-snow/60">/100</span>
           </div>
           <div className="mt-1 h-1 overflow-hidden rounded-full bg-snow/10">
             <div
@@ -132,14 +132,14 @@ export function AppShell() {
               style={{ width: `${analytics.summary.totalTrades ? analytics.summary.disciplineScore : 0}%` }}
             />
           </div>
-          <div className="mt-1.5 text-[10px] text-snow/45">{week.breaches} rule-breaking trades this week</div>
+          <div className="mt-1.5 text-[10px] text-snow/70">{week.breaches} rule-breaking trades this week</div>
         </div>
       </div>
 
       <nav className="mt-5 flex-1 overflow-y-auto px-3 pb-4 scroll-thin" aria-label="Main navigation">
         {nav.map((group) => (
           <div key={group.group} className="mb-5">
-            <div className="px-3 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-snow/30">{group.group}</div>
+            <div className="px-3 pb-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-snow/60">{group.group}</div>
             <div className="space-y-0.5">
               {group.items.map((item) => (
                 <NavLink
@@ -148,16 +148,16 @@ export function AppShell() {
                   className={({ isActive }) =>
                     cn(
                       'group flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium transition',
-                      isActive ? 'bg-snow/[0.09] text-snow' : 'text-snow/55 hover:bg-snow/[0.05] hover:text-snow/90',
+                      isActive ? 'bg-snow/[0.09] text-snow' : 'text-snow/75 hover:bg-snow/[0.05] hover:text-snow/90',
                     )
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      <item.icon className={cn('h-4 w-4', isActive ? 'text-rust-300' : 'text-snow/35 group-hover:text-snow/60')} strokeWidth={1.8} />
+                      <item.icon className={cn('h-4 w-4', isActive ? 'text-rust-300' : 'text-snow/60 group-hover:text-snow/60')} strokeWidth={1.8} />
                       <span className="flex-1">{item.label}</span>
                       {item.badge && (
-                        <span className="rounded border border-teal-300/20 bg-teal-300/10 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.08em] text-teal-300">{item.badge}</span>
+                        <span className="rounded border border-rust-400/30 bg-rust-400/10 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.08em] text-rust-400">{item.badge}</span>
                       )}
                       {isActive && <span className="h-1 w-1 rounded-full bg-rust-400" />}
                     </>
@@ -170,7 +170,7 @@ export function AppShell() {
       </nav>
 
       <div className="border-t border-snow/10 p-3">
-        <Link to="/app/settings" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[12px] text-snow/55 transition hover:bg-snow/[0.05] hover:text-snow">
+        <Link to="/app/settings" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[12px] text-snow/75 transition hover:bg-snow/[0.05] hover:text-snow">
           <Settings className="h-4 w-4" />
           Settings &amp; privacy
           <ChevronRight className="ml-auto h-3.5 w-3.5 opacity-40" />
@@ -181,7 +181,7 @@ export function AppShell() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[11px] font-semibold text-snow">Import my trades</span>
-            <span className="mt-0.5 block text-[9px] text-snow/40">CSV · stays local</span>
+            <span className="mt-0.5 block text-[9px] text-snow/65">CSV · stays local</span>
           </span>
         </Link>
         <div className="mt-3 flex items-center gap-2 px-2 pb-1">
@@ -190,11 +190,11 @@ export function AppShell() {
           </span>
           <div className="min-w-0 flex-1">
             <div className="truncate text-[11px] font-medium text-snow/80">{profile.name}</div>
-            <div className="flex items-center gap-1 text-[9px] text-snow/35">
+            <div className="flex items-center gap-1 text-[9px] text-snow/60">
               <Lock className="h-2.5 w-2.5" /> Local-only profile
             </div>
           </div>
-          {demoMode && <span className="rounded bg-rust-500/15 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-rust-300">Demo</span>}
+          {demoMode && <span className="rounded bg-rust-500/15 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-rust-400">Demo</span>}
         </div>
       </div>
     </div>

@@ -322,7 +322,7 @@ export default function Replay() {
               <>
                 <span>No price data for {symbol}. Attach a licensed intraday OHLC CSV you are allowed to use (≤1 MB).</span>
                 <button type="button" className="btn-ghost !py-1 text-[11px]" onClick={() => fileRef.current?.click()}>Upload OHLC</button>
-                <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
+                <input ref={fileRef} type="file" accept=".csv,text/csv" aria-label="Upload OHLC CSV" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
               </>
             )}
             {uploadMsg && <span className="w-full text-ink-700" role="status">{uploadMsg}</span>}

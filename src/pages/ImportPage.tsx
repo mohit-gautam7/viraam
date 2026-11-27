@@ -328,6 +328,7 @@ export default function ImportPage() {
               ref={fileRef}
               type="file"
               accept=".csv,text/csv"
+              aria-label="Choose a CSV file to import"
               className="sr-only"
               onChange={(e) => {
                 const file = e.target.files?.[0];

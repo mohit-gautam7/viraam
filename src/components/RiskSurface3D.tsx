@@ -158,6 +158,7 @@ export default function RiskSurface3D(props: SurfaceProps) {
       camera={{ position: props.ambient ? [-4.4, 4.0, 6.4] : [-4.8, 4.2, 6.6], fov: 38 }}
       onCreated={({ camera }) => camera.lookAt(0, 0.7, 0)}
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
+      role="img"
       aria-label={`3D surface of ${props.zLabel ?? 'median max drawdown'} by risk per trade and volatility`}
     >
       <Surface {...props} />
