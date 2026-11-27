@@ -92,11 +92,11 @@ export default function Methodology() {
             </div>
             <div className="mt-4 rounded-xl bg-paper-soft p-4">
               <div className="mono text-center text-[13px] leading-7 text-ink-800">
-                score = 100 − 17 × (Σ rule weights ÷ trades)
+                score = 0.35·clean + 0.25·severity + 0.20·risk + 0.20·session
               </div>
             </div>
             <p className="mt-3 text-[11px] leading-5 text-ink-500">
-              The 17 multiplier maps a typical breach load to the 0–100 range. It is a product judgement, not an empirically calibrated scale. A trade with two breaches contributes both weights. The score is clamped to 0–100.
+              Each component is 0–100: clean-trade rate; severity-weighted adherence (a trade loses credit by the summed severity of its breaches, none left at 6); risk discipline (stop recorded, risk within plan, stop not moved); and session limits (days without a daily-loss, trade-cap, loss-streak or post-loss re-entry breach). The weights are product judgements, shown on the Behaviour page with each component’s value and the weekly trend.
             </p>
             <div className="mt-3 rounded-lg border border-warn-line bg-warn-soft p-3 text-[10px] leading-5 text-warn">
               A high score is not proof of profitability. A trader can follow every rule and still lose money. The score measures plan adherence only.
@@ -134,10 +134,10 @@ export default function Methodology() {
         </div>
         <div className="mt-4 grid gap-x-8 gap-y-3 md:grid-cols-2">
           {[
-            { k: 'Net P&L', v: 'Σ (gross P&L − recorded costs). Costs are user-entered or estimated on import; they are not fetched from a broker.' },
+            { k: 'Net P&L', v: 'Σ (gross P&L − charges). Charges are reported by the import file, entered by you, or calculated from the versioned NSE schedule below.' },
             { k: 'Expectancy', v: 'Net P&L ÷ number of trades. A per-trade rupee average, not an expected return on capital.' },
-            { k: 'Profit factor', v: 'Σ net wins ÷ |Σ net losses|. Shown as 99 when there are no losing trades in the sample; that is a display convention, not a meaningful ratio.' },
-            { k: 'Max drawdown', v: 'Largest peak-to-trough fall of cumulative realised net P&L. It excludes unrealised moves and intraday equity.' },
+            { k: 'Profit factor', v: 'Σ net wins ÷ |Σ net losses|. Shown as ∞ when there are wins but no losses and N/A when there are no trades; never a fake number.' },
+            { k: 'Max drawdown', v: 'Largest peak-to-trough fall of realised equity (starting capital + cumulative net P&L), in ₹ and as % of the peak. Excludes unrealised and intraday moves.' },
             { k: 'Win rate', v: 'Trades with net P&L > 0 ÷ all trades. Break-even trades count as non-wins.' },
             { k: 'R multiple', v: '(net P&L) ÷ planned risk. When no stop is recorded, planned risk is estimated — treat the R with caution.' },
             { k: 'Clean-trade rate', v: 'Trades with zero detected rule breaches ÷ all trades. A clean trade can still lose money.' },
@@ -170,10 +170,13 @@ export default function Methodology() {
               Emotion, setup and stop movement are entered by the trader, sometimes after the outcome. They can be incomplete or revised. Imported broker rows do not contain them at all; the importer sets neutral defaults and labels the source.
             </Disclosure>
             <Disclosure summary="Costs and R multiples">
-              Indian charges differ by broker, segment, turnover and whether a position is held overnight. Zerodha import estimates costs from turnover because the tradebook does not include them. Reconcile every cost with the contract note.
+              Statutory components follow the NSE schedule as listed on zerodha.com/charges on 28 Nov 2026 (2026 rates, used for trades from 1 Apr 2026; earlier trades use the Oct-2024 schedule, which is marked unverified). Brokerage uses Zerodha’s rates; other brokers differ. DP charges, IPFT and call-and-trade fees are not modelled. Reconcile with the contract note.
             </Disclosure>
-            <Disclosure summary="Zerodha import is beta">
-              Fills are grouped by symbol and matched FIFO. The matcher treats the buy leg as the entry, so a same-day sell-first short may be simplified or skipped. Open positions are not imported. It is not a broker reconciliation engine.
+            <Disclosure summary="Execution import and FIFO">
+              Fills are matched FIFO per instrument in both directions. A round trip runs from flat to flat, so scale-ins and partial fills aggregate, and a fill that crosses zero is split into a close and a new opposite position. Open positions are reported, not imported. Equity without a product code is classified as intraday when it opens and closes the same day. Corporate actions are not adjusted.
+            </Disclosure>
+            <Disclosure summary="Anomaly model (Isolation Forest)">
+              Unsupervised, trained per journal in the browser on nine pre-trade features with a chronological 60/20/20 split and train-only robust scaling. The threshold is the 90th percentile of training scores. No labels exist, so no accuracy is claimed; seed stability, flagged rates per split, permutation sensitivity and an injected-anomaly test are reported instead. See docs/ML_EVALUATION.md.
             </Disclosure>
             <Disclosure summary="What is synthetic">
               The 90-day demo is generated deterministically from a seeded sequence. It is labelled “synthetic” in the shell, on the landing page and on this page. It is not a real trader’s record, a testimonial or a performance claim.
@@ -191,9 +194,9 @@ export default function Methodology() {
           </p>
           <div className="mt-4 space-y-3">
             {[
-              { t: 'SEBI — Profitability of individual traders in equity derivatives, FY25–FY26', u: 'https://www.sebi.gov.in/reports-and-statistics/research/aug-2026/profitability-of-individual-traders-in-the-equity-derivatives-segment-fy25-fy26_101580.html', d: 'Accessed 27 Nov 2026' },
-              { t: 'SEBI — Trading behaviour of individual traders in equity derivatives, FY25–FY26', u: 'https://www.sebi.gov.in/reports-and-statistics/research/aug-2026/trading-behaviour-of-individual-traders-in-the-equity-derivatives-segment-fy25-fy26_101579.html', d: 'Accessed 27 Nov 2026' },
-              { t: 'SEBI — Profitability of individual traders, FY22–FY24', u: 'https://www.sebi.gov.in/reports-and-statistics/research/sep-2024/profitability-of-individual-traders-in-equity-derivatives-segment-fy22-fy24_86511.html', d: 'Accessed 27 Nov 2026' },
+              { t: 'SEBI — Profitability of individual traders in equity derivatives, FY25–FY26', u: 'https://www.sebi.gov.in/reports-and-statistics/research/aug-2026/study-profitability-of-individual-traders-in-the-equity-derivatives-segment-fy25-fy26-_103835.html', d: 'Published 20 Aug 2026 · verified 28 Nov 2026' },
+              { t: 'SEBI — Trading behaviour of individual traders in equity derivatives, FY25–FY26', u: 'https://www.sebi.gov.in/reports-and-statistics/research/aug-2026/study-trading-behaviour-of-individual-traders-in-the-equity-derivatives-segment-fy25-fy26-_103836.html', d: 'Published 20 Aug 2026 · verified 28 Nov 2026' },
+              { t: 'Zerodha — brokerage, charges and taxes (statutory rates used by the charges engine)', u: 'https://zerodha.com/charges/', d: 'Read 28 Nov 2026' },
               { t: 'NSE — Registered investor population and active client data', u: 'https://www.nseindia.com/', d: 'Accessed 27 Nov 2026; figures as reported in research pack' },
             ].map((s) => (
               <a key={s.u} href={s.u} target="_blank" rel="noreferrer" className="group block rounded-xl border border-paper-line bg-paper-soft/50 p-3 transition hover:border-rust-300">
@@ -216,11 +219,11 @@ export default function Methodology() {
           <div className="max-w-2xl">
             <div className="flex items-center gap-2">
               <Badge tone="rust">Honest status</Badge>
-              <span className="text-[9px] uppercase tracking-[0.1em] text-ink-500">v1.0 prototype · 27 Nov 2026</span>
+              <span className="text-[9px] uppercase tracking-[0.1em] text-ink-500">v2.0 · 28 Nov 2026</span>
             </div>
             <h3 className="mt-3 font-display text-xl font-semibold tracking-[-0.025em]">What has not been validated yet</h3>
             <p className="mt-2 text-[11px] leading-6 text-ink-500">
-              The discipline score weights, the ₹299 price, the market-size model and the claimed behavioural lift are hypotheses. No user study, A/B test or willingness-to-pay interview has been run for this assignment. The prototype demonstrates the loop; it does not prove that the loop changes behaviour or returns.
+              The discipline score weights, the anomaly-model threshold, the ₹299 price, the market-size model and any behavioural lift are hypotheses. No user study, A/B test or willingness-to-pay interview has been run for this assignment. The prototype demonstrates the loop; it does not prove that the loop changes behaviour or returns.
             </p>
           </div>
           <Link to="/app/import" className="btn-primary !py-2 text-xs">
