@@ -2,10 +2,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const base = process.env.GITHUB_PAGES === '1' ? '/viraam/' : '/';
-
-export default defineConfig({
-  base,
+export default defineConfig(({ mode }) => ({
+  base: process.env.GITHUB_PAGES === '1' || mode === 'pages' ? '/viraam/' : '/',
   plugins: [react()],
   build: {
     target: 'es2022',
@@ -24,4 +22,4 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     coverage: { reporter: ['text', 'html'] },
   },
-});
+}));

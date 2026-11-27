@@ -156,7 +156,7 @@ export function Onboarding() {
         </div>
       )}
 
-      <div className="mt-7 flex items-center justify-between gap-3">
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
         <button type="button" className="btn-quiet" onClick={() => setStep((s) => Math.max(1, s - 1))} disabled={step === 1}>
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
