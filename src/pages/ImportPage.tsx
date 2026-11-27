@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -13,8 +13,9 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import type { ImportIssue, ParseResult } from '../lib/import';
-import { parseCsv, parseZerodhaTradebook, toCsv } from '../lib/import';
+import type { ColumnMap, ExecutionImport, ImportIssue, ParseResult } from '../lib/import';
+import { BROKER_PRESETS, EXEC_FIELDS, guessColumnMap, importExecutions, isZerodhaTradebook, parseCsv, readCsv, toCsv } from '../lib/import';
+import type { Reconciliation } from '../lib/executions';
 import type { Trade } from '../lib/types';
 import { dateWithYear, money } from '../lib/format';
 import { cn } from '../lib/cn';
@@ -55,6 +56,58 @@ function download(name: string, content: string, type = 'text/csv;charset=utf-8;
   a.download = name;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+const SAMPLE_TRADEBOOK = `symbol,isin,trade_date,exchange,segment,series,trade_type,auction,quantity,price,trade_id,order_id,order_execution_time
+NIFTY26DEC24800CE,,2026-11-23,NSE,FO,,buy,false,75,120.5,T1001,O501,2026-11-23T09:31:04
+NIFTY26DEC24800CE,,2026-11-23,NSE,FO,,buy,false,75,121,T1002,O501,2026-11-23T09:31:05
+NIFTY26DEC24800CE,,2026-11-23,NSE,FO,,sell,false,150,128.25,T1003,O502,2026-11-23T10:02:40
+BANKNIFTY26DECFUT,,2026-11-23,NSE,FO,,sell,false,35,55210,T1004,O503,2026-11-23T11:05:12
+BANKNIFTY26DECFUT,,2026-11-23,NSE,FO,,buy,false,35,55080,T1005,O504,2026-11-23T11:48:30
+RELIANCE,,2026-11-24,NSE,EQ,EQ,buy,false,100,1462.1,T1006,O505,2026-11-24T09:45:00
+RELIANCE,,2026-11-24,NSE,EQ,EQ,sell,false,160,1471.4,T1007,O506,2026-11-24T13:20:11
+RELIANCE,,2026-11-24,NSE,EQ,EQ,buy,false,60,1468,T1008,O507,2026-11-24T14:40:00
+INFY,,2026-11-24,NSE,EQ,EQ,buy,false,40,1890,T1009,O508,2026-11-24T10:10:00
+`;
+
+function ReconciliationCard({ r }: { r: Reconciliation }) {
+  const checkOk = Math.abs(r.grossFlat - r.grossCheck) < 0.01;
+  const rows: [string, string, boolean?][] = [
+    ['Executions read', String(r.executionsRead)],
+    ['Executions used', String(r.executionsUsed)],
+    ['Duplicates skipped', String(r.duplicatesSkipped)],
+    ['Already imported earlier', String(r.alreadyImported)],
+    ['Invalid rows', String(r.invalidRows)],
+    ['Closed round trips', String(r.closedTrades)],
+    ['Open positions kept aside', String(r.openPositions)],
+    ['Buy value', money(r.buyValue, true)],
+    ['Sell value', money(r.sellValue, true)],
+    ['Gross realised (FIFO)', money(r.grossRealised, true)],
+    ['Cash-flow check (flat instruments)', `${money(r.grossFlat, true)} vs ${money(r.grossCheck, true)}`, checkOk],
+    ['Quantity balance', r.balanced ? 'bought − sold = open qty' : 'mismatch', r.balanced],
+    ['Charges calculated', money(r.calculatedCharges, true)],
+    ['Charges reported in file', r.reportedCharges == null ? 'not in file' : `${money(r.reportedCharges, true)} (diff ${money(r.reportedCharges - r.calculatedCharges, true)})`],
+  ];
+  const b = r.chargeBreakdown;
+  return (
+    <div className="rounded-xl border border-paper-line bg-paper-soft/40 p-4">
+      <div className="flex items-center justify-between">
+        <h4 className="text-sm font-semibold text-ink-900">Reconciliation</h4>
+        <Badge tone={checkOk && r.balanced ? 'gain' : 'warn'}>{checkOk && r.balanced ? 'balanced' : 'review'}</Badge>
+      </div>
+      <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-[11px] sm:grid-cols-2">
+        {rows.map(([k, v, ok]) => (
+          <div key={k} className="flex justify-between gap-3 border-b border-paper-line/50 py-1">
+            <dt className="text-ink-500">{k}</dt>
+            <dd className={cn('mono text-right', ok === false ? 'text-loss' : ok ? 'text-gain' : 'text-ink-900')}>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-3 text-[10px] leading-5 text-ink-500">
+        Calculated charges: brokerage {money(b.brokerage, true)} · STT {money(b.stt, true)} · exchange {money(b.exchange, true)} · SEBI {money(b.sebi, true)} · stamp {money(b.stamp, true)} · GST {money(b.gst, true)}. Schedule: NSE rates as listed on zerodha.com/charges (28 Nov 2026); brokerage at Zerodha rates. DP charges on delivery sells are not included.
+      </div>
+    </div>
+  );
 }
 
 function IssueList({ issues }: { issues: ImportIssue[] }) {
@@ -116,45 +169,84 @@ export default function ImportPage() {
   const loadDemo = useStore((s) => s.loadDemo);
   const fileRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState('');
-  const [result, setResult] = useState<ParseResult | null>(null);
   const [mode, setMode] = useState<'append' | 'replace'>('append');
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
   const [imported, setImported] = useState<number | null>(null);
   const [clearOpen, setClearOpen] = useState(false);
 
+  const batches = useStore((s) => s.batches);
+  const undoBatch = useStore((s) => s.undoBatch);
+  const [raw, setRaw] = useState<{ headers: string[]; rows: Record<string, string>[]; text: string } | null>(null);
+  const [kind, setKind] = useState<'executions' | 'closed'>('executions');
+  const [map, setMap] = useState<ColumnMap>({});
+  const known = useMemo(() => new Set(batches.flatMap((b) => b.executionKeys)), [batches]);
+
+  const result: (ParseResult & Partial<Pick<ExecutionImport, 'open' | 'report'>>) | null = useMemo(() => {
+    if (!raw) return null;
+    if (kind === 'closed') return parseCsv(raw.text);
+    return importExecutions(raw.rows, map, {
+      batchId: `imp${Date.now().toString(36)}`,
+      known,
+      label: isZerodhaTradebook(raw.headers) ? 'Zerodha tradebook' : 'Broker CSV',
+      detected: isZerodhaTradebook(raw.headers) ? 'zerodha' : 'executions',
+    });
+  }, [raw, kind, map, known]);
+
+  const resetFile = () => {
+    setRaw(null);
+    setFileName('');
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
+  const loadText = (text: string, name: string) => {
+    const { headers, rows, error: err } = readCsv(text);
+    if (err) {
+      setError(`Could not read the CSV: ${err}`);
+      return;
+    }
+    if (rows.length > 50000) {
+      setError('More than 50,000 rows. Split the export into smaller date ranges.');
+      return;
+    }
+    const lower = headers.map((h) => h.toLowerCase());
+    const closed = ['date', 'symbol', 'direction', 'entry', 'exit'].every((h) => lower.includes(h));
+    setKind(closed ? 'closed' : 'executions');
+    setMap(isZerodhaTradebook(headers) ? Object.fromEntries(Object.entries(BROKER_PRESETS[0].map).filter(([, v]) => headers.includes(v as string))) : guessColumnMap(headers));
+    setRaw({ headers, rows, text });
+    setFileName(name);
+  };
+
   const handleFile = async (file: File) => {
     setError('');
     setImported(null);
-    setResult(null);
-    setFileName(file.name);
+    setRaw(null);
     if (file.size > 8 * 1024 * 1024) {
       setError('That file is larger than 8 MB. Split it into smaller date ranges.');
       return;
     }
     if (!/\.csv$/i.test(file.name)) {
-      setError('Viraam reads CSV only. Export the tradebook as CSV from your broker, then retry.');
+      setError('VIRAAM reads CSV only. Export the tradebook as CSV from your broker, then retry.');
       return;
     }
-    const text = await file.text();
-    const looksZerodha = /trade_type/i.test(text) && /order_execution_time/i.test(text);
-    const parsed = looksZerodha ? parseZerodhaTradebook(text) : parseCsv(text);
-    if (parsed.detected === 'zerodha' && parsed.trades.length === 0 && parsed.issues[0]?.message.includes('broker import path')) {
-      setResult(parseZerodhaTradebook(text));
-      return;
-    }
-    setResult(parsed);
+    loadText(await file.text(), file.name);
   };
 
   const confirmImport = () => {
     if (!result || result.trades.length === 0) return;
     if (mode === 'replace') clearTrades();
-    const stamped = result.trades.map((t) => ({ ...t, id: makeId(t.id.split('-')[0] || 'import') }));
-    importTrades(stamped);
+    const batchId = makeId('batch');
+    const stamped = result.trades.map((t, i) => ({ ...t, id: `${batchId}-${i + 1}`, batchId }));
+    importTrades(stamped, {
+      id: batchId,
+      at: new Date().toISOString(),
+      fileName: fileName || 'pasted.csv',
+      format: kind === 'closed' ? 'closed trades' : String(result.detected),
+      tradeIds: stamped.map((t) => t.id),
+      executionKeys: stamped.flatMap((t) => t.executionIds ?? []),
+    });
     setImported(stamped.length);
-    setResult(null);
-    setFileName('');
-    if (fileRef.current) fileRef.current.value = '';
+    resetFile();
   };
 
   const downloadJson = () => {
@@ -216,14 +308,20 @@ export default function ImportPage() {
             </span>
             <h3 className="mt-4 font-display text-xl font-semibold tracking-[-0.02em]">Drop a tradebook CSV</h3>
             <p className="mt-1.5 max-w-sm text-xs leading-5 text-ink-500">
-              Zerodha Console tradebook or the Viraam template. Files are parsed locally and kept only if you choose to import.
+              Zerodha Console tradebook (verified), any broker fill export via column mapping, or the closed-trade template. Parsed locally; kept only if you import.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <button type="button" className="btn-primary !py-2.5 text-xs" onClick={() => fileRef.current?.click()}>
                 <FileSpreadsheet className="h-4 w-4" /> Choose a CSV
               </button>
               <button type="button" className="btn-ghost !py-2.5 text-xs" onClick={() => download('viraam-import-template.csv', templateCsv())}>
-                <Download className="h-3.5 w-3.5" /> Download template
+                <Download className="h-3.5 w-3.5" /> Closed-trade template
+              </button>
+              <button type="button" className="btn-ghost !py-2.5 text-xs" onClick={() => download('viraam-sample-zerodha-tradebook.csv', SAMPLE_TRADEBOOK)}>
+                <Download className="h-3.5 w-3.5" /> Sample tradebook
+              </button>
+              <button type="button" className="btn-quiet !py-2.5 text-xs" onClick={() => { setError(''); setImported(null); loadText(SAMPLE_TRADEBOOK, 'sample-zerodha-tradebook.csv'); }}>
+                Try the sample now
               </button>
             </div>
             <input
@@ -271,7 +369,50 @@ export default function ImportPage() {
                 )}
               </div>
 
+              {raw && (
+                <div className="rounded-xl border border-paper-line p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="text-sm font-semibold text-ink-900">How should this file be read?</h4>
+                    <div className="flex gap-1 rounded-full border border-paper-line bg-paper-soft p-0.5" role="group" aria-label="File type">
+                      {([['executions', 'One row per fill'], ['closed', 'One row per closed trade']] as const).map(([k, l]) => (
+                        <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k} className={cn('rounded-full px-3 py-1.5 text-[10px] font-semibold transition', kind === k ? 'bg-ink-900 text-paper' : 'text-ink-500 hover:text-ink-900')}>
+                          {l}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {kind === 'executions' ? (
+                    <>
+                      <p className="mt-2 text-[11px] text-ink-500">
+                        {isZerodhaTradebook(raw.headers) ? 'Zerodha Console tradebook detected (verified schema). ' : 'Map your columns. Guesses are pre-filled; confirm each one. '}
+                        Required fields are marked *.
+                      </p>
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {EXEC_FIELDS.map((f) => (
+                          <label key={f.key} className="flex items-center justify-between gap-2 text-[11px]">
+                            <span className="text-ink-700" title={f.hint}>{f.label}{f.required ? ' *' : ''}</span>
+                            <select
+                              className={cn('select !w-44 !py-1.5 text-[11px]', f.required && !map[f.key] && '!border-loss')}
+                              value={map[f.key] ?? ''}
+                              onChange={(e) => setMap((m) => ({ ...m, [f.key]: e.target.value || undefined }))}
+                              aria-label={`Column for ${f.label}`}
+                            >
+                              <option value="">— not in file —</option>
+                              {raw.headers.map((h) => <option key={h} value={h}>{h}</option>)}
+                            </select>
+                          </label>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <p className="mt-2 text-[11px] text-ink-500">Closed-trade rows use the VIRAAM template columns (date, symbol, direction, qty, entry, exit, costs, stop…). Costs you provide are used as-is.</p>
+                  )}
+                </div>
+              )}
+
               <IssueList issues={result.issues} />
+
+              {result.report && <ReconciliationCard r={result.report} />}
 
               {result.trades.length > 0 && (
                 <>
@@ -281,9 +422,9 @@ export default function ImportPage() {
                   {result.trades.length > 8 && (
                     <p className="text-[10px] text-ink-500">Previewing 8 of {result.trades.length} rows. All valid rows will import.</p>
                   )}
-                  {result.detected === 'zerodha' && (
+                  {kind === 'executions' && (
                     <div className="rounded-xl border border-warn-line bg-warn-soft p-3 text-[10px] leading-5 text-warn">
-                      Zerodha matching is a beta: fills are paired FIFO by symbol. Open positions and same-day short-first sequences may be skipped or simplified. Charges are estimated from turnover because the tradebook does not include them. Reconcile with the contract note.
+                      Fills are matched FIFO per instrument in both directions; a round trip runs from flat to flat. Stops are not in broker files, so risk rules stay unevaluated until you add a stop in the journal. Charges are calculated from the published schedule unless the file reports them. Reconcile with your contract note.
                     </div>
                   )}
                   <div className="flex flex-wrap gap-2">
@@ -293,11 +434,7 @@ export default function ImportPage() {
                     <button
                       type="button"
                       className="btn-quiet !py-2.5 text-xs"
-                      onClick={() => {
-                        setResult(null);
-                        setFileName('');
-                        if (fileRef.current) fileRef.current.value = '';
-                      }}
+                      onClick={resetFile}
                     >
                       <RotateCcw className="h-3.5 w-3.5" /> Clear preview
                     </button>
@@ -312,6 +449,25 @@ export default function ImportPage() {
         </Card>
 
         <div className="space-y-4">
+          {batches.length > 0 && (
+            <Card className="p-5">
+              <h3 className="h3 text-base">Import history</h3>
+              <ul className="mt-3 space-y-2">
+                {batches.map((b) => (
+                  <li key={b.id} className="flex items-center justify-between gap-2 rounded-lg border border-paper-line px-3 py-2 text-[11px]">
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium text-ink-800">{b.fileName}</span>
+                      <span className="text-ink-500">{b.tradeIds.length} trades · {b.format} · {dateWithYear(b.at)}</span>
+                    </span>
+                    <button type="button" className="btn-quiet !px-2 !py-1 text-[11px] text-loss" onClick={() => undoBatch(b.id)} aria-label={`Undo import of ${b.fileName}`}>
+                      <RotateCcw className="h-3.5 w-3.5" /> Undo
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[10px] text-ink-500">Undo removes exactly the trades that import created. Re-importing the same file skips executions already imported.</p>
+            </Card>
+          )}
           <Card className="p-5">
             <div className="flex items-center gap-2">
               <Database className="h-4 w-4 text-rust-600" />

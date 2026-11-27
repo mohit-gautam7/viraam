@@ -15,7 +15,7 @@ import {
 import type { Analytics, BehaviourPattern } from '../lib/analytics';
 import { computeAnalytics, lastNDays } from '../lib/analytics';
 import { cn } from '../lib/cn';
-import { detectAnomalies, extractFeatures } from '../lib/ml';
+import { AnomalyPanel } from '../components/AnomalyPanel';
 import { money, pct, signedMoney } from '../lib/format';
 import { useAnalytics } from '../hooks/useAnalytics';
 import { Badge, Card, Disclosure, EmptyState, InfoTip, ScoreRing, Segmented } from '../components/ui';
@@ -53,10 +53,17 @@ function PatternPanel({ pattern }: { pattern: BehaviourPattern }) {
           Avg here <span className={pattern.avg >= 0 ? 'text-gain' : 'text-loss'}>{signedMoney(pattern.avg)}</span> · {pattern.comparisonLabel.toLowerCase()} <span className="text-ink-700">{signedMoney(pattern.comparison)}</span>
         </div>
         {ruleId ? (
-          <Link to={`/app/journal?rule=${ruleId}`} className="text-[10px] font-semibold text-rust-700 hover:text-rust-800">View trades →</Link>
+          <Link to={`/app/journal?rule=${ruleId}`} className="text-[10px] font-semibold text-rust-700 hover:text-rust-600">View trades →</Link>
         ) : (
-          <span className="text-[10px] text-ink-400">Pattern</span>
+          <span className="text-[10px] text-ink-400">{pattern.id === 'fomo' ? 'self-reported tag' : 'statistical'}</span>
         )}
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Most recent supporting trades">
+        {pattern.trades.map((id) => (
+          <Link key={id} to={`/app/replay?trade=${encodeURIComponent(id)}`} className="mono rounded-md border border-paper-line px-1.5 py-0.5 text-[10px] text-ink-600 hover:border-rust-400 hover:text-rust-600">
+            {id}
+          </Link>
+        ))}
       </div>
     </div>
   );
@@ -162,10 +169,25 @@ export default function Behaviour() {
                 <div className="label">Discipline score</div>
                 <h3 className="mt-1 font-display text-xl font-semibold tracking-[-0.025em]">The gap between plan and execution</h3>
                 <p className="mt-1.5 max-w-lg text-[11px] leading-5 text-ink-500">
-                  Starts at 100 and subtracts severity-weighted breaches per trade. A moved stop weighs more than an entry outside the window. It is deliberately simple and auditable.
+                  A weighted average of four components, each 0–100. Weights are product assumptions, shown here so you can audit them; the score does not predict returns.
                 </p>
               </div>
-              <Badge tone="neutral"><Scale className="h-3 w-3" /> heuristic v1</Badge>
+              <Badge tone="neutral"><Scale className="h-3 w-3" /> statistical · v2</Badge>
+            </div>
+            <div className="mt-4 space-y-2">
+              {view.score.components.map((c) => (
+                <div key={c.id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 sm:grid-cols-[190px_1fr_auto]">
+                  <span className="text-[12px] font-medium text-ink-800" title={c.explain}>{c.label} <span className="text-ink-500">× {c.weight}</span></span>
+                  <span className="order-3 col-span-2 h-1.5 overflow-hidden rounded-full bg-paper-deep sm:order-none sm:col-span-1">
+                    <span className="block h-full rounded-full bg-rust-500 transition-all duration-300" style={{ width: `${c.value}%` }} />
+                  </span>
+                  <span className="mono text-[12px] text-ink-900">{c.value.toFixed(0)}</span>
+                </div>
+              ))}
+              <p className="text-[10px] text-ink-500">
+                Coverage: {pct(view.score.coverage, 0)} of trades have a stop recorded (needed for risk and R:R rules).
+                {view.score.weekly.length > 1 && <> Weekly trend: {view.score.weekly.slice(-6).map((w) => w.score).join(' → ')}.</>}
+              </p>
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl bg-paper-soft p-3">
@@ -338,7 +360,7 @@ export default function Behaviour() {
         </div>
         <div className="mt-4 border-t border-paper-line">
           <Disclosure summary="How the discipline score is calculated">
-            The score begins at 100 and subtracts a severity-weighted penalty per trade: risk above plan 2, daily-loss breach 3, overtrading 1.5, revenge sequence 2, outside window 1, no stop 2, moved stop 3, below-minimum R:R 1. The average penalty is multiplied by 17 and subtracted. The weights are a product judgement, not an empirically validated psychometric scale.
+            Score = 0.35 × clean-trade rate + 0.25 × severity-weighted adherence + 0.20 × risk discipline + 0.20 × session limits. Severity weights: risk above plan 2, daily-loss breach 3, overtrading 1.5, post-loss re-entry 2, outside window 1, no stop 2, moved stop 3, below-minimum R:R 1, loss streak 2; a trade loses all severity credit at a summed severity of 6. These are product judgements, not a validated psychometric scale, and the score does not predict returns.
           </Disclosure>
           <Disclosure summary="Default rules used in this prototype">
             Risk 1% of capital per trade, daily loss stop 2%, maximum 3 trades per day, trading window 09:20–15:10, minimum planned R:R 1.5, and a cooling-off trigger after 2 consecutive losses. You can change all of these in Settings; historical annotations recalculate immediately.
@@ -349,43 +371,7 @@ export default function Behaviour() {
         </div>
       </Card>
 
-      <Card className="p-5">
-        <h2 className="font-display text-base font-semibold text-ink-900">Behavioural anomaly scan</h2>
-        <p className="mt-1 text-xs text-ink-500">
-          Statistical baseline on your own trade history. Flags trades that deviate from your personal baseline. Not a diagnosis of emotion; your interpretation.
-        </p>
-        {analytics.all.length < 20 ? (
-          <p className="mt-3 text-xs text-ink-600">
-            Needs at least 20 closed trades to build a baseline. You have {analytics.all.length}. Import more history or use the demo.
-          </p>
-        ) : (
-          <div className="mt-3 space-y-2">
-            {(() => {
-              const features = extractFeatures(analytics.all.map((t) => ({ id: t.id, date: t.date, qty: t.qty, grossPnl: t.grossPnl })));
-              const results = detectAnomalies(features).filter((r) => r.reasons.length > 0).slice(0, 8);
-              if (results.length === 0) return <p className="text-xs text-ink-600">No trades deviated strongly from your baseline.</p>;
-              return results.map((r) => {
-                const t = analytics.all.find((x) => x.id === r.tradeId);
-                return (
-                  <div key={r.tradeId} className="rounded-xl border border-paper-line bg-paper-soft px-3 py-2 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-ink-900">{t?.symbol ?? r.tradeId}</span>
-                      <span className="text-[10px] text-ink-500">{t ? new Date(t.date).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span>
-                    </div>
-                    <ul className="mt-1 list-disc pl-4 text-ink-600">
-                      {r.reasons.map((x, i) => <li key={i}>{x}</li>)}
-                    </ul>
-                    <div className="mt-1 text-[10px] text-ink-400">Anomaly score {r.score.toFixed(2)} (0 = typical, 1 = extreme). {r.reasons.length} reason(s).</div>
-                  </div>
-                );
-              });
-            })()}
-            <p className="mt-2 text-[10px] text-ink-400">
-              Model: statistical baseline (z-score), min 20 trades. Does not label emotions. See model card in docs.
-            </p>
-          </div>
-        )}
-      </Card>
+      <AnomalyPanel />
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-paper-line bg-paper-soft px-5 py-4">
         <div className="flex items-center gap-2 text-xs text-ink-600">
