@@ -123,7 +123,7 @@ function Surface({ risks, vols, z, current, zLabel = 'Median max drawdown', ambi
           </Html>
         ) : null,
       )}
-      {vols.map((v, j) => (
+      {vols.map((v, j) => j % 2 === 0 && (
         <Html key={`v${v}`} position={[W / 2 + 0.32, -0.05, (0.5 - j / (ny - 1)) * D]} center>
           <span className={tick}>{v}×</span>
         </Html>

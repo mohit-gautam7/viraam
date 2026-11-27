@@ -59,11 +59,11 @@
       <p>Indian retail traders do not mainly lose money because they cannot read charts. They lose because they break their own rules, take unplanned trades after losses, ignore costs, and cannot see the pattern. <b>SEBI's FY26 study of the entire population of individual equity-derivatives traders:</b></p>
       <ul>
         <li>87.71 lakh traders; <b>87.7% lost money</b>; net losses ₹91,685 crore; average loss ₹1.17 lakh per person.</li>
-        <li>90–92% of traders who lost in a quarter lost again the next quarter; 86–89% of temporary exits followed a loss quarter.</li>
+        <li>90–92% of loss-makers in one year also lost the next year; 86–89% of traders who quit had a loss in the quarter before.</li>
         <li>43% of traders were under 30; 89% of that group lost. Options = 92% of aggregate losses.</li>
-        <li>FY22–FY24: 91.1% of ~73 lakh F&O traders lost ₹1.81 lakh crore.</li>
+        <li>4.4 lakh traders moved from profit to loss once transaction costs were counted.</li>
       </ul>
-      <p>Journals exist (TradeZella $35–$99/mo, TradesViz $19.99/$29.99, Edgewonk $35/mo) but are USD-first, friction-heavy, and abandoned within weeks. <b>None sells rule adherence or the cost of breaches as the headline.</b></p>
+      <p>Journals exist (TradeZella $35–$59/mo, TradesViz $19.99/$29.99, Edgewonk $35/mo) but are USD-first, friction-heavy, and abandoned within weeks. <b>None sells rule adherence or the cost of breaches as the headline.</b></p>
 
       <h2>2. Insight</h2>
       <p>Broker P&L tells you <i>what</i> happened. It cannot tell you <i>whether the trade followed your plan</i>. The single most convincing number for a trader is the P&L of the trades where they did <i>not</i> follow their own plan. That number is computable from a CSV and a set of rules. <b>Viraam computes it in under a minute, in the browser, with no account.</b></p>
@@ -71,11 +71,11 @@
       <h2>3. Product — what it does</h2>
       <ul>
         <li><b>One-click demo</b> (144 synthetic trades, ~55 days, "green P&L, leaky process") — no signup.</li>
-        <li><b>CSV import</b> — Viraam template or Zerodha Console tradebook; bad rows listed, good rows kept.</li>
-        <li><b>Risk checker</b> — runs 10 rules on a candidate trade; "NO ORDER PLACED" banner; never executes.</li>
+        <li><b>CSV import</b> — Zerodha tradebook (verified) or any broker CSV via column mapping; two-way FIFO, partial fills, reversals, open positions; reconciliation report; undo.</li>
+        <li><b>Risk checker</b> — checks your rules and prices real NSE charges (STT, exchange, SEBI, stamp, GST) at stop and target; "NO ORDER PLACED" banner; never executes.</li>
         <li><b>Behaviour analytics</b> — per-rule breach cost (breached vs clean, per-trade averages), overtrading by day, setup performance, time-of-day patterns.</li>
-        <li><b>Deterministic assistant</b> — 9 intents, every answer shows evidence + method; no LLM, no hallucination.</li>
-        <li><b>Scenario lab</b> — seeded Monte Carlo on your own edge; explicit "what this model cannot do" list; warns when prob. profit &gt; 95%.</li>
+        <li><b>Deterministic assistant</b> — 14 questions, every answer cites trade IDs that open in Replay; no LLM.</li>
+        <li><b>Scenario lab</b> — replays your own history under a trade cap, loss cap or cooldown (avoided losers vs missed winners), block-bootstrap Monte Carlo with stress tests, rotatable 3D risk surface. Plus an in-browser Isolation Forest (chronological split, model card) and a replay timeline.</li>
         <li><b>Weekly review</b> — 4-step ritual, saved locally, survives reload.</li>
         <li><b>Methodology + settings</b> — every metric defined; rules editable; export CSV/JSON; delete all.</li>
       </ul>
@@ -123,15 +123,15 @@
 
       <h2>7. Architecture (local-first)</h2>
       <ul>
-        <li>React 19 + TS + Vite; Zustand (persist, key <code>viraam-v1</code>); Recharts; R3F (lazy chunk).</li>
+        <li>React 19 + TS + Vite; Zustand (persist, <code>viraam-store-v1</code> schema v2); Recharts; R3F (lazy chunk).</li>
         <li>No backend, no accounts, no paid AI API, no analytics, no cookies.</li>
-        <li>Deterministic engine: <code>rules.ts</code>, <code>analytics.ts</code>, <code>scenario.ts</code> (seeded mulberry32).</li>
+        <li>Engines: <code>charges.ts</code>, <code>executions.ts</code>, <code>rules.ts</code>, <code>analytics.ts</code>, <code>isolationForest.ts</code>, <code>whatIf.ts</code>. Live: mohit-gautam7.github.io/viraam</li>
         <li>Data never leaves the browser; export CSV/JSON + delete in Settings.</li>
       </ul>
     </div>
   </div>
 
-  <p class="foot">Sources: SEBI FY25–FY26 profitability study; NSE Market Pulse Sep–Oct 2026; competitor pricing checked 10–27 Nov 2026; 35 public trader discussions (docs/RESEARCH.md). Assumptions labelled A1–A6.</p>
+  <p class="foot">Sources: SEBI FY25–FY26 profitability study; NSE Market Pulse Sep–Oct 2026; competitor pricing checked 10–27 Nov 2026; 70 public trader discussions (docs/RESEARCH.md, USER_PAIN_POINTS.md). Assumptions labelled A1–A6.</p>
 </div>
 
 <!-- ============================ PAGE 2 ============================ -->
@@ -174,11 +174,11 @@
   <div class="cols">
     <div>
       <h3>P0 — shipped (v1)</h3>
-      <p>Demo + onboarding, CSV import (generic + Zerodha long-only), dashboard verdict, risk checker, behaviour analytics + breach cost, deterministic assistant, journal CRUD, scenario lab, weekly review, methodology + settings, 3D hero, 45 unit + 8 E2E tests.</p>
+      <p>Demo + onboarding, reconciled FIFO import + real charges, Isolation Forest, Scenario Lab what-if/bootstrap/3D, replay, dashboard verdict, risk checker, behaviour analytics + breach cost, deterministic assistant, journal CRUD, scenario lab, weekly review, methodology + settings, 88 unit + 20 E2E tests.</p>
     </div>
     <div>
       <h3>P1 — next 90 days</h3>
-      <p>Broker OAuth sync (Zerodha), 14-day trial + Razorpay UPI, weekly email digest, Indian cost model (STT/GST), short-trade import, cohort benchmarks.</p>
+      <p>Broker OAuth sync (Zerodha), 14-day trial + Razorpay UPI, weekly email digest, verified Upstox/Dhan/Angel presets, cohort benchmarks.</p>
       <h3>P2 — 6–12 months</h3>
       <p>Prop-firm mode, Hindi, mobile native, mentor mode, optional capped LLM.</p>
     </div>
@@ -188,9 +188,9 @@
   <div class="cols">
     <div>
       <ul>
-        <li>All 11 routes render; demo loads 144 trades.</li>
-        <li>45 unit tests (rules, analytics, scenario, import, assistant) — all green.</li>
-        <li>8 E2E tests (landing, routes, risk checker, journal search, weekly review save+reload, scenario inherit, mobile menu, mobile overflow) — all green.</li>
+        <li>All 12 routes render; deployed live with HTTP 200 deep links.</li>
+        <li>88 unit tests incl. hand-computed charge/FIFO fixtures and an ML leakage test — all green.</li>
+        <li>20 E2E tests incl. axe (0 serious/critical) — all green. Lighthouse desktop 96/100/100/100, mobile 81–83.</li>
         <li><code>tsc --noEmit</code> and <code>npm run build</code> clean (chunk-size warning only).</li>
         <li>Browser smoke test at 1440×900: no console/page errors, no "NaN".</li>
       </ul>
@@ -198,9 +198,9 @@
     <div>
       <h3>Known limitations (honest)</h3>
       <ul>
-        <li>Zerodha import is long-only (buy→sell); shorts reported as unmatched.</li>
-        <li>No Lighthouse/axe run yet; perf numbers are local lab measurements.</li>
-        <li>No deployed URL; no trademark clearance for "Viraam".</li>
+        <li>Only Zerodha's export schema is verified; other brokers use column mapping.</li>
+        <li>Anomaly model is unsupervised; unstable below ~120 trades.</li>
+        <li>No licensed market data; no trademark clearance for "Viraam".</li>
         <li>No real user interviews; all user evidence is public and cited.</li>
         <li>Financial model excludes founder salary, tax, working-capital timing.</li>
       </ul>

@@ -20,6 +20,12 @@ const shots = [
   { name: "methodology-1440", path: "/app/methodology", viewport: { width: 1440, height: 900 }, demo: true },
   { name: "settings-1440", path: "/app/settings", viewport: { width: 1440, height: 900 }, demo: true },
   { name: "import-1440", path: "/app/import", viewport: { width: 1440, height: 900 }, demo: true },
+  { name: "import-reconcile-1440", path: "/app/import", viewport: { width: 1440, height: 1400 }, demo: true, click: "Try the sample now" },
+  { name: "replay-1440", path: "/app/replay", viewport: { width: 1440, height: 900 }, demo: true },
+  { name: "scenario-bootstrap-1440", path: "/app/scenario?tab=bootstrap", viewport: { width: 1440, height: 900 }, demo: true },
+  { name: "scenario-surface-1440", path: "/app/scenario?tab=surface", viewport: { width: 1440, height: 900 }, demo: true, settle: 4000 },
+  { name: "scenario-390", path: "/app/scenario", viewport: { width: 390, height: 844 }, demo: true },
+  { name: "landing-demo-1440", path: "/#demo", viewport: { width: 1440, height: 900 } },
 ];
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -32,7 +38,8 @@ for (const s of shots) {
   }
   await page.goto(`${BASE}${s.path}`);
   if (s.wait) await page.waitForURL(s.wait, { timeout: 15000 });
-  await page.waitForTimeout(1200);
+  if (s.click) await page.getByRole("button", { name: s.click }).click();
+  await page.waitForTimeout(s.settle ?? 2200);
   await page.screenshot({ path: `${OUT}/${s.name}.png`, fullPage: false });
   console.log("saved", s.name);
   await ctx.close();
