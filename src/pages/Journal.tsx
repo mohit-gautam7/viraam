@@ -21,6 +21,7 @@ import { dateWithYear, money, pct, rMultiple, timeShort } from '../lib/format';
 import { cn } from '../lib/cn';
 import { makeId, useStore } from '../store/useStore';
 import { Card, EmptyState, Field, KeyValue, Modal } from '../components/ui';
+import { StrategyGroups } from '../components/StrategyGroups';
 
 const optionalNumber = z.preprocess(
   (v) => (v === '' || v === undefined || v === null ? undefined : Number(v)),
@@ -440,6 +441,8 @@ export default function Journal() {
           </div>
         </div>
       </Card>
+
+      <StrategyGroups />
 
       <TradeFormModal
         open={formOpen}
