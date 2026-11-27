@@ -186,7 +186,7 @@ export default function ImportPage() {
     if (!raw) return null;
     if (kind === 'closed') return parseCsv(raw.text);
     return importExecutions(raw.rows, map, {
-      batchId: `imp${Date.now().toString(36)}`,
+      batchId: 'preview', // ids are re-stamped with a real batch id on import
       known,
       label: isZerodhaTradebook(raw.headers) ? 'Zerodha tradebook' : 'Broker CSV',
       detected: isZerodhaTradebook(raw.headers) ? 'zerodha' : 'executions',

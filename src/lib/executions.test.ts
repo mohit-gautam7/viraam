@@ -188,3 +188,10 @@ describe('generic execution import with column mapping', () => {
     expect(r.issues.some((i) => i.row === 6)).toBe(true);
   });
 });
+
+describe('BOM handling', () => {
+  it('reads a UTF-8 BOM-prefixed broker export', () => {
+    const { headers } = readCsv(String.fromCharCode(0xfeff) + 'symbol,trade_type\nX,buy');
+    expect(headers[0]).toBe('symbol');
+  });
+});

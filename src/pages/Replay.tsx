@@ -55,8 +55,7 @@ function Timeline({ trades, playhead, bars, selected, onSelect }: { trades: Anno
 
   // Cumulative realised net at each exit (step series), visible only up to the playhead.
   const events = trades.map((t) => ({ m: exitMin(t), v: t.net })).sort((a, b) => a.m - b.m);
-  let cum = 0;
-  const steps = [{ m: start, v: 0 }, ...events.map((e) => ({ m: e.m, v: (cum += e.v) }))];
+  const steps = events.reduce<{ m: number; v: number }[]>((acc, e) => [...acc, { m: e.m, v: acc[acc.length - 1].v + e.v }], [{ m: start, v: 0 }]);
   const visibleBars = bars?.filter((b) => toMin(b.t) <= playhead) ?? null;
 
   const yVals = bars ? bars.flatMap((b) => [b.h, b.l]) : steps.map((s) => s.v);

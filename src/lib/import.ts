@@ -207,7 +207,7 @@ const SYNONYMS: Record<ExecField, string[]> = {
 /** Best-effort header to field guess. The user confirms or edits it in the UI. */
 export function guessColumnMap(headers: string[]): ColumnMap {
   const map: ColumnMap = {};
-  const lower = headers.map((h) => h.trim().toLowerCase().replace(/^﻿/, ''));
+  const lower = headers.map((h) => h.trim().toLowerCase().replace(/^\uFEFF/, ''));
   const used = new Set<number>();
   (Object.keys(SYNONYMS) as ExecField[]).forEach((field) => {
     for (const syn of SYNONYMS[field]) {
@@ -379,7 +379,7 @@ export function importExecutions(
 }
 
 export function readCsv(text: string): { headers: string[]; rows: Record<string, string>[]; error: string | null } {
-  const result = Papa.parse<Record<string, string>>(text.replace(/^﻿/, '').trim(), {
+  const result = Papa.parse<Record<string, string>>(text.replace(/^\uFEFF/, '').trim(), {
     header: true,
     skipEmptyLines: 'greedy',
     transformHeader: (h) => h.trim(),
