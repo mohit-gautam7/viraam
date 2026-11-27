@@ -78,7 +78,7 @@ export function AppShell() {
   }, [location.pathname]);
 
   const meta = TITLES[location.pathname] ?? { title: 'Viraam', sub: 'Trading discipline, made visible.' };
-  const analytics = useMemo(() => computeAnalytics(trades, annotateTrades(trades, rules)), [trades, rules]);
+  const analytics = useMemo(() => computeAnalytics(trades, annotateTrades(trades, rules), rules.capital), [trades, rules]);
   const week = useMemo(() => {
     const recent = lastNDays(analytics.all, 7);
     return {

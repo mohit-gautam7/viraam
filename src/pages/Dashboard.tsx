@@ -16,7 +16,7 @@ import {
 import type { AnnotatedTrade } from '../lib/rules';
 import type { BehaviourPattern } from '../lib/analytics';
 import { lastNDays, weekStats } from '../lib/analytics';
-import { compactMoney, dateShort, longDate, money, pct, signedMoney, timeShort } from '../lib/format';
+import { compactMoney, dateShort, longDate, money, pct, profitFactorText, signedMoney, timeShort } from '../lib/format';
 import { cn } from '../lib/cn';
 import { useAnalytics } from '../hooks/useAnalytics';
 import { useStore } from '../store/useStore';
@@ -239,7 +239,7 @@ export default function Dashboard() {
             </div>
             <div>
               <div className="label !text-[9px]">Profit factor</div>
-              <div className="mono mt-1 text-xs font-semibold text-ink-900">{s.profitFactor.toFixed(2)}</div>
+              <div className="mono mt-1 text-xs font-semibold text-ink-900">{profitFactorText(s.profitFactor)}</div>
             </div>
             <div>
               <div className="label !text-[9px]">Expectancy</div>

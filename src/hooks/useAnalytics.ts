@@ -7,6 +7,6 @@ export function useAnalytics() {
   const trades = useStore((s) => s.trades);
   const rules = useStore((s) => s.rules);
   const annotated = useMemo(() => annotateTrades(trades, rules), [trades, rules]);
-  const analytics = useMemo(() => computeAnalytics(trades, annotated), [trades, annotated]);
+  const analytics = useMemo(() => computeAnalytics(trades, annotated, rules.capital), [trades, annotated, rules.capital]);
   return { trades, rules, annotated, analytics };
 }

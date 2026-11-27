@@ -2,7 +2,7 @@ import type { Analytics, GroupStat } from './analytics';
 import { lastNDays, weekStats } from './analytics';
 import type { AnnotatedTrade } from './rules';
 import type { Rules } from './types';
-import { money, pct } from './format';
+import { money, pct, profitFactorText } from './format';
 
 export interface AssistantAnswer {
   title: string;
@@ -176,7 +176,7 @@ function costAnswer(analytics: Analytics): AssistantAnswer {
       `Costs per trade: ${money(s.totalTrades ? s.costs / s.totalTrades : 0)}`,
       `Average win: ${money(s.avgWin)}`,
       `Average loss: ${money(s.avgLoss)}`,
-      `Profit factor: ${s.profitFactor.toFixed(2)}`,
+      `Profit factor: ${profitFactorText(s.profitFactor)}`,
     ],
     evidence: [{ label: 'Gross P&L', value: money(s.gross) }],
     method: ['Summed the costs field on every trade', 'Compared total costs with absolute gross P&L'],

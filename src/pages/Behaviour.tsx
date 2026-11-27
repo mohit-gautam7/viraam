@@ -108,8 +108,8 @@ export default function Behaviour() {
   const view = useMemo(() => {
     if (period === 'all') return analytics;
     const filtered = lastNDays(analytics.all, Number(period));
-    return computeAnalytics(filtered, filtered);
-  }, [analytics, period]);
+    return computeAnalytics(filtered, filtered, rules.capital);
+  }, [analytics, period, rules.capital]);
 
   if (analytics.all.length === 0) {
     return (

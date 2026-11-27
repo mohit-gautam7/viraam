@@ -26,6 +26,7 @@ export interface Summary {
   compliantTrades: number;
   compliantRate: number;
   disciplineScore: number;
+  startingCapital: number;
   currentStreak: number;
   maxWinStreak: number;
   maxLossStreak: number;
@@ -48,8 +49,38 @@ export interface EquityPoint {
   date: string;
   label: string;
   cumulative: number;
+  /** Starting capital + cumulative net P&L (cumulative only when capital is unknown). */
   equity: number;
   drawdown: number;
+  /** (peak equity − equity) / peak equity × 100; NaN without a starting capital. */
+  drawdownPct: number;
+}
+
+/**
+ * Discipline score v2: a documented weighted average of four 0–100 components.
+ * Weights are product assumptions, not a validated predictor of returns.
+ */
+export const SCORE_WEIGHTS = {
+  clean: 0.35,
+  severity: 0.25,
+  risk: 0.2,
+  session: 0.2,
+} as const;
+
+export interface ScoreComponent {
+  id: keyof typeof SCORE_WEIGHTS;
+  label: string;
+  value: number;
+  weight: number;
+  explain: string;
+}
+
+export interface ScoreBreakdown {
+  score: number;
+  components: ScoreComponent[];
+  /** Share of trades with a recorded stop (needed to evaluate risk and R:R rules). */
+  coverage: number;
+  weekly: { week: string; score: number; trades: number }[];
 }
 
 export interface RuleStat {
@@ -103,6 +134,7 @@ export interface Analytics {
   breachCount: number;
   compliantCount: number;
   latestDate: string;
+  score: ScoreBreakdown;
   latestSession: {
     date: string;
     net: number;
@@ -129,14 +161,41 @@ const SEVERITY: Record<RuleId, number> = {
   'loss-streak': 2,
 };
 
-function safeRatio(a: number, b: number): number {
-  return b === 0 ? 0 : a / b;
-}
-
-function profitFactorOf(trades: AnnotatedTrade[]): number {
+/**
+ * Profit factor = gross wins / |gross losses| on net P&L.
+ * No trades or no wins and no losses → NaN (N/A); wins but no losses → Infinity (∞); no wins → 0.
+ */
+export function profitFactorOf(trades: { net: number }[]): number {
+  if (trades.length === 0) return NaN;
   const wins = trades.filter((t) => t.net > 0).reduce((s, t) => s + t.net, 0);
   const losses = Math.abs(trades.filter((t) => t.net < 0).reduce((s, t) => s + t.net, 0));
-  return losses === 0 ? (wins > 0 ? 99 : 0) : wins / losses;
+  if (losses === 0) return wins > 0 ? Infinity : NaN;
+  return wins / losses;
+}
+
+const SESSION_RULES: RuleId[] = ['daily-loss', 'overtrade', 'loss-streak', 'revenge'];
+const RISK_RULES: RuleId[] = ['risk', 'no-stop', 'stop-moved'];
+
+export function scoreOf(trades: AnnotatedTrade[]): Omit<ScoreBreakdown, 'weekly'> {
+  if (trades.length === 0) return { score: 0, coverage: 0, components: [] };
+  const n = trades.length;
+  const clean = (trades.filter((t) => t.breaches.length === 0).length / n) * 100;
+  const penalty = trades.reduce((s, t) => s + Math.min(1, t.breaches.reduce((a, b) => a + SEVERITY[b.rule], 0) / 6), 0) / n;
+  const severity = (1 - penalty) * 100;
+  const risk = (trades.filter((t) => !t.breachIds.some((r) => RISK_RULES.includes(r))).length / n) * 100;
+  const byDay = new Map<string, AnnotatedTrade[]>();
+  trades.forEach((t) => byDay.set(t.day, [...(byDay.get(t.day) ?? []), t]));
+  const days = [...byDay.values()];
+  const session = (days.filter((d) => !d.some((t) => t.breachIds.some((r) => SESSION_RULES.includes(r)))).length / days.length) * 100;
+  const components: ScoreComponent[] = [
+    { id: 'clean', label: 'Clean-trade rate', value: clean, weight: SCORE_WEIGHTS.clean, explain: 'Trades with zero rule breaches ÷ all trades.' },
+    { id: 'severity', label: 'Severity-weighted adherence', value: severity, weight: SCORE_WEIGHTS.severity, explain: 'Each trade loses credit by the summed severity of its breaches (severity 1–3, capped at 6 = no credit).' },
+    { id: 'risk', label: 'Risk discipline', value: risk, weight: SCORE_WEIGHTS.risk, explain: 'Trades with a stop recorded, risk within plan and the stop not moved.' },
+    { id: 'session', label: 'Session limits', value: session, weight: SCORE_WEIGHTS.session, explain: 'Trading days with no daily-loss, trade-cap, loss-streak or post-loss re-entry breach.' },
+  ];
+  const score = Math.round(components.reduce((s, c) => s + c.value * c.weight, 0));
+  const coverage = (trades.filter((t) => t.stop != null && t.stop > 0).length / n) * 100;
+  return { score, components, coverage };
 }
 
 export function filterByRange(trades: AnnotatedTrade[], range: DateRange): AnnotatedTrade[] {
@@ -159,7 +218,7 @@ export function lastNDays(trades: AnnotatedTrade[], n: number): AnnotatedTrade[]
   return filterByRange(trades, { from });
 }
 
-export function computeAnalytics(rawTrades: Trade[], annotated: AnnotatedTrade[]): Analytics {
+export function computeAnalytics(_rawTrades: Trade[], annotated: AnnotatedTrade[], startingCapital = NaN): Analytics {
   const all = [...annotated].sort((a, b) => a.date.localeCompare(b.date));
   const wins = all.filter((t) => t.net > 0);
   const losses = all.filter((t) => t.net < 0);
@@ -170,16 +229,19 @@ export function computeAnalytics(rawTrades: Trade[], annotated: AnnotatedTrade[]
   const totalLoss = Math.abs(losses.reduce((s, t) => s + t.net, 0));
   const breachTrades = all.filter((t) => t.breaches.length > 0);
   const compliant = all.filter((t) => t.breaches.length === 0);
-  const penalties = all.flatMap((t) => t.breaches.map((b) => SEVERITY[b.rule]));
-  const avgPenalty = penalties.length === 0 ? 0 : penalties.reduce((a, b) => a + b, 0) / Math.max(1, all.length);
-
+  // Drawdown on trade-by-trade equity. Percentages need a starting capital; without one they are NaN (N/A).
+  const base = Number.isFinite(startingCapital) && startingCapital > 0 ? startingCapital : NaN;
   let peak = 0;
   let maxDrawdown = 0;
+  let maxDrawdownPct = Number.isFinite(base) ? 0 : NaN;
   let running = 0;
   for (const t of all) {
     running += t.net;
     peak = Math.max(peak, running);
     maxDrawdown = Math.min(maxDrawdown, running - peak);
+    if (Number.isFinite(base) && base + peak > 0) {
+      maxDrawdownPct = Math.max(maxDrawdownPct, ((peak - running) / (base + peak)) * 100);
+    }
   }
 
   let winStreak = 0;
@@ -228,12 +290,14 @@ export function computeAnalytics(rawTrades: Trade[], annotated: AnnotatedTrade[]
   const equity: EquityPoint[] = days.map((d) => {
     cumulative += d.net;
     drawdownPeak = Math.max(drawdownPeak, cumulative);
+    const peakEq = base + drawdownPeak;
     return {
       date: d.date,
       label: d.label,
       cumulative,
-      equity: cumulative,
+      equity: Number.isFinite(base) ? base + cumulative : cumulative,
       drawdown: cumulative - drawdownPeak,
+      drawdownPct: peakEq > 0 ? ((drawdownPeak - cumulative) / peakEq) * 100 : NaN,
     };
   });
 
@@ -434,6 +498,12 @@ export function computeAnalytics(rawTrades: Trade[], annotated: AnnotatedTrade[]
 
   patterns.sort((a, b) => a.avg - b.avg);
 
+  const scoreParts = scoreOf(all);
+  const weeklyScores = [...weeklyGroups(all).entries()]
+    .slice(0, 12)
+    .reverse()
+    .map(([week, trades]) => ({ week, score: scoreOf(trades).score, trades: trades.length }));
+
   const latest = all.length ? all[all.length - 1].day : '';
   const latestTrades = latest ? dayMap.get(latest) ?? [] : [];
   let latestLossRun = 0;
@@ -451,7 +521,7 @@ export function computeAnalytics(rawTrades: Trade[], annotated: AnnotatedTrade[]
       gross,
       costs,
       winRate: all.length ? (wins.length / all.length) * 100 : 0,
-      profitFactor: safeRatio(totalWin, totalLoss),
+      profitFactor: profitFactorOf(all),
       expectancy: all.length ? net / all.length : 0,
       avgWin: wins.length ? totalWin / wins.length : 0,
       avgLoss: losses.length ? totalLoss / losses.length : 0,
@@ -460,14 +530,13 @@ export function computeAnalytics(rawTrades: Trade[], annotated: AnnotatedTrade[]
       best: all.length ? Math.max(...all.map((t) => t.net)) : 0,
       worst: all.length ? Math.min(...all.map((t) => t.net)) : 0,
       maxDrawdown,
-      maxDrawdownPct: rawTrades.length
-        ? Math.abs(maxDrawdown) / Math.max(1, rawTrades[0].plannedRisk * 10 || 1)
-        : 0,
+      maxDrawdownPct,
+      startingCapital: base,
       tradingDays: days.length,
       breachTrades: breachTrades.length,
       compliantTrades: compliant.length,
       compliantRate: all.length ? (compliant.length / all.length) * 100 : 0,
-      disciplineScore: Math.round(Math.max(0, Math.min(100, 100 - avgPenalty * 17))),
+      disciplineScore: scoreParts.score,
       currentStreak: winStreak > 0 ? winStreak : -lossStreak,
       maxWinStreak,
       maxLossStreak,
@@ -486,6 +555,7 @@ export function computeAnalytics(rawTrades: Trade[], annotated: AnnotatedTrade[]
     breachCount: breachTrades.length,
     compliantCount: compliant.length,
     latestDate: latest,
+    score: { ...scoreParts, weekly: weeklyScores },
     latestSession: {
       date: latest,
       net: latestTrades.reduce((s, t) => s + t.net, 0),

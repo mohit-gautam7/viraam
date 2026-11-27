@@ -114,3 +114,10 @@ export function weekRangeLabel(startIso: string): string {
 export function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n));
 }
+
+/** Profit factor text: ∞ when there are wins and no losses, N/A when undefined. */
+export function profitFactorText(n: number): string {
+  if (n === Infinity) return '∞ (no losses)';
+  if (!Number.isFinite(n)) return 'N/A';
+  return n.toFixed(2);
+}

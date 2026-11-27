@@ -1,4 +1,5 @@
 import type { Direction, Emotion, Segment, Setup, Trade } from './types';
+import { roundTripCharges } from './charges';
 
 /** Deterministic PRNG so every visitor sees the same demo, forever. */
 function mulberry32(seed: number) {
@@ -162,15 +163,16 @@ export function generateDemoTrades(): Trade[] {
       if (!win && stopMoved) r -= 0.35 + random() * 0.55;
       if (!win && random() < 0.06) r -= 0.5;
 
-      const grossPnl = Math.round(r * plannedRisk);
-      const exit = Number((entry + (direction === 'Long' ? 1 : -1) * r * stopDistance).toFixed(2));
-      const costBase =
-        instrument.kind === 'option'
-          ? 220 + random() * 620
-          : instrument.kind === 'future'
-            ? 240 + random() * 380
-            : 60 + random() * 210;
-      const costs = Math.round(costBase / 5) * 5;
+      let grossPnl = Math.round(r * plannedRisk);
+      let exit = Number((entry + (direction === 'Long' ? 1 : -1) * r * stopDistance).toFixed(2));
+      if (exit < 0.05) {
+        // A premium or price cannot go below the tick; clamp and derive P&L from prices.
+        exit = 0.05;
+        grossPnl = Math.round((exit - entry) * qty * (direction === 'Long' ? 1 : -1));
+      }
+      random(); // consumed to keep the seeded stream (and the rest of the demo) stable
+      // Charges from the versioned NSE schedule (brokerage, STT, exchange, SEBI, stamp, GST).
+      const costs = roundTripCharges(instrument.segment, entry, exit, qty, direction, time).total;
 
       const emotion: Emotion = revenge
         ? 'Revenge'
@@ -195,6 +197,7 @@ export function generateDemoTrades(): Trade[] {
         target,
         grossPnl,
         costs,
+        costsBasis: 'calculated',
         setup,
         emotion,
         plannedRisk,
