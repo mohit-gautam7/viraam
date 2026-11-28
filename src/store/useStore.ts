@@ -22,6 +22,18 @@ export interface SavedScenario {
   rules: WhatIfRules;
 }
 
+export interface PauseState {
+  startedAt: string; // ISO
+  until: string; // ISO
+  minutes: number;
+  reason: string;
+}
+
+export interface PauseRecord extends PauseState {
+  endedEarly: boolean;
+  endedAt: string;
+}
+
 export interface OhlcBar {
   /** HH:mm local exchange time */
   t: string;
@@ -46,6 +58,10 @@ interface ViraamState {
   /** User-uploaded intraday OHLC keyed by `SYMBOL|YYYY-MM-DD`. */
   ohlc: Record<string, OhlcBar[]>;
   strategies: StrategyGroup[];
+  pause: PauseState | null;
+  pauseLog: PauseRecord[];
+  startPause: (minutes: number, reason: string) => void;
+  endPause: (early: boolean) => void;
   loadDemo: () => void;
   addTrade: (trade: Trade) => void;
   updateTrade: (trade: Trade) => void;
@@ -83,6 +99,8 @@ const initial = {
   scenarios: [] as SavedScenario[],
   ohlc: {} as Record<string, OhlcBar[]>,
   strategies: [] as StrategyGroup[],
+  pause: null as PauseState | null,
+  pauseLog: [] as PauseRecord[],
 };
 
 export const useStore = create<ViraamState>()(
@@ -123,6 +141,17 @@ export const useStore = create<ViraamState>()(
           const ids = new Set(batch.tradeIds);
           return { trades: state.trades.filter((t) => !ids.has(t.id)), batches: state.batches.filter((b) => b.id !== batchId) };
         }),
+      startPause: (minutes, reason) => {
+        const now = new Date();
+        const m = Math.max(1, Math.min(120, Math.round(minutes)));
+        set({ pause: { startedAt: now.toISOString(), until: new Date(now.getTime() + m * 60000).toISOString(), minutes: m, reason: reason.slice(0, 120) } });
+      },
+      endPause: (early) =>
+        set((state) =>
+          state.pause
+            ? { pause: null, pauseLog: [{ ...state.pause, endedEarly: early, endedAt: new Date().toISOString() }, ...state.pauseLog].slice(0, 200) }
+            : state,
+        ),
       setRules: (rules) => set({ rules }),
       setProfile: (profile) => set({ profile }),
       completeOnboarding: (profile, rules, withDemo) =>

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { dateShort, money, num, pct } from '../lib/format';
 import { roundTripCharges } from '../lib/charges';
+import { StartPauseButton } from '../components/Pause';
 import type { Segment } from '../lib/types';
 import { cn } from '../lib/cn';
 import { useAnalytics } from '../hooks/useAnalytics';
@@ -297,6 +298,12 @@ export default function RiskChecker() {
                 <KeyValue label="Reward / risk" value={`${rr.toFixed(2)} : 1`} />
                 <KeyValue label="Session context" value={`${dateShort(sessionDay)} · ${money(sessionNet)} day P&L`} />
               </div>
+              {verdict !== 'PASS' && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warn-line bg-warn-soft p-3 text-[12px] text-warn">
+                  <span>This plan breaks {verdict === 'BLOCK' ? 'a rule' : 'a guideline'}. A short pause beats an impulsive entry.</span>
+                  <StartPauseButton reason={`Risk check ${verdict.toLowerCase()}`} label="Pause 10 min" />
+                </div>
+              )}
               <p className="mt-4 text-[11px] leading-5 text-ink-600">
                 {verdict === 'PASS'
                   ? 'The plan fits your stated guardrails. That does not make it a good trade — only a rule-consistent one.'

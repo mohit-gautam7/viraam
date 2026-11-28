@@ -78,6 +78,10 @@ export default {
           from: { opacity: '0' },
           to: { opacity: '1' },
         },
+        breathe: {
+          '0%, 100%': { transform: 'scale(0.75)' },
+          '50%': { transform: 'scale(1.6)' },
+        },
         pulseSoft: {
           '0%, 100%': { opacity: '0.55' },
           '50%': { opacity: '1' },
@@ -87,6 +91,7 @@ export default {
         rise: 'rise 0.6s cubic-bezier(.2,.7,.2,1) both',
         fade: 'fade 0.5s ease both',
         pulseSoft: 'pulseSoft 3s ease-in-out infinite',
+        breathe: 'breathe 8s ease-in-out infinite',
       },
     },
   },

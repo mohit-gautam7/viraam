@@ -33,6 +33,7 @@ import { Badge } from './ui';
 import { Logo } from './Logo';
 import { Onboarding } from './Onboarding';
 import { CommandPalette } from './CommandPalette';
+import { PauseBanner, StartPauseButton } from './Pause';
 
 const NAV = [
   {
@@ -268,6 +269,7 @@ export function AppShell() {
             >
               {theme === 'night' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
+            <StartPauseButton className="hidden !rounded-full md:inline-flex" label="Pause" reason="Manual pause" />
             <Link to="/app/risk-check" className="btn-rust !px-4 !py-2 text-xs">
               <ShieldCheck className="h-4 w-4" />
               <span className="hidden sm:inline">Check a trade</span>
@@ -285,6 +287,7 @@ export function AppShell() {
               </Link>
             </div>
           )}
+          <PauseBanner />
         </header>
 
         <main id="main" className="mx-auto w-full max-w-[1320px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">

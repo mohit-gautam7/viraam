@@ -200,6 +200,32 @@ test.describe('core journeys', () => {
     await expect(page).toHaveURL(/\/app\/replay\?day=/);
   });
 
+  test('pause: start from the risk checker, banner counts down, end early is recorded', async ({ page }) => {
+    await openDemo(page);
+    await page.goto('/app/risk-check');
+    await page.getByRole('button', { name: 'Pause 10 min' }).click();
+    await page.getByRole('button', { name: 'Start 10-minute pause' }).click();
+    await expect(page.getByText('Breathe. The market will still be there.')).toBeVisible();
+    await page.getByRole('button', { name: 'Minimise' }).click();
+    await expect(page.getByText(/Pause running/)).toBeVisible();
+    await page.getByRole('status').getByRole('button', { name: 'End early' }).click();
+    await expect(page.getByText(/Pause running/)).toHaveCount(0);
+    const log = await page.evaluate(() => JSON.parse(localStorage.getItem('viraam-store-v1') ?? '{}').state.pauseLog);
+    expect(log[0].endedEarly).toBe(true);
+  });
+
+  test('installable: web app manifest and icons are served', async ({ page, request }) => {
+    await page.goto('/');
+    const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+    const res = await request.get(href!);
+    expect(res.ok()).toBe(true);
+    const manifest = await res.json();
+    expect(manifest.display).toBe('standalone');
+    expect(manifest.icons.some((i: { sizes: string }) => i.sizes === '512x512')).toBe(true);
+    expect((await request.get('/icon-512.png')).ok()).toBe(true);
+    expect((await request.get('/sw.js')).ok()).toBe(true);
+  });
+
   test('deep link to a nested route works on a fresh load', async ({ page }) => {
     await openDemo(page);
     await page.goto('/app/scenario?tab=bootstrap');
