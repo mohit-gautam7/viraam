@@ -1,0 +1,1 @@
+import{r as e}from"./vendor-CwgVbyta.js";import{u as r,n as c}from"./index-osWFfqzG.js";import{c as u}from"./analytics-kvckuxEL.js";function l(){const t=r(o=>o.trades),s=r(o=>o.rules),a=e.useMemo(()=>c(t,s),[t,s]),n=e.useMemo(()=>u(t,a,s.capital),[t,a,s.capital]);return{trades:t,rules:s,annotated:a,analytics:n}}export{l as u};
