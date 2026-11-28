@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## v2.3 — 28 Nov 2026
+
+- Pause: in-the-moment cooling-off timer (breathing guide, reflection checklist, kept vs ended-early record), offered from the risk checker and header.
+- Installable PWA: web app manifest, icons, offline app-shell service worker, shortcuts.
+- 3-page APM deck (`submission/viraam-deck.pdf`) in the format of shortlisted ProductPrep decks: persona and behaviour loop, sourced stat strip, prioritised pain→solution, competitor gaps, annotated live screenshots, phased launch with KPIs, North Star / leading / lagging metrics, GTM, monetisation, risks and fallbacks, market sizing.
+- E2E 24 (pause flow, installability).
+
 ## v2.2 — 28 Nov 2026
 
 - Vercel production deployment (https://viraam-mu.vercel.app) with auto-deploy from `main`, SPA rewrites, immutable caching and security headers; GitHub Pages kept as a mirror.

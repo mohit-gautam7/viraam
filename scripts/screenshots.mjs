@@ -26,6 +26,7 @@ const shots = [
   { name: "scenario-surface-1440", path: "/app/scenario?tab=surface", viewport: { width: 1440, height: 900 }, demo: true, settle: 4000 },
   { name: "scenario-390", path: "/app/scenario", viewport: { width: 390, height: 844 }, demo: true },
   { name: "landing-demo-1440", path: "/#demo", viewport: { width: 1440, height: 900 } },
+  { name: "pause-1440", path: "/app/risk-check", viewport: { width: 1440, height: 900 }, demo: true, clicks: ["Pause 10 min", "Start 10-minute pause"] },
   { name: "reports-1440", path: "/app/reports", viewport: { width: 1440, height: 1100 }, demo: true },
   { name: "reports-390", path: "/app/reports", viewport: { width: 390, height: 844 }, demo: true },
 ];
@@ -41,6 +42,7 @@ for (const s of shots) {
   await page.goto(`${BASE}${s.path}`);
   if (s.wait) await page.waitForURL(s.wait, { timeout: 15000 });
   if (s.click) await page.getByRole("button", { name: s.click }).click();
+  for (const c of s.clicks ?? []) await page.getByRole("button", { name: c }).click();
   await page.waitForTimeout(s.settle ?? 2200);
   await page.screenshot({ path: `${OUT}/${s.name}.png`, fullPage: false });
   console.log("saved", s.name);

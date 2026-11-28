@@ -48,3 +48,7 @@ Rejected "TradeLens AI" (tradelens.app exists), "Niyam" (crypto exchange), "Sany
 
 ## D28 — Primary host moved to Vercel (28 Nov 2026); GitHub Pages kept as a mirror. Reasons: SPA rewrites with real 200s, root URL, edge caching (mobile Lighthouse 86–91 vs 81–83), automatic deploys from `main`, previews and instant rollback. Free Hobby tier; no paid resources.
 ## D29 — Reports page added for parity with incumbent journals (P&L calendar, breakdowns, R distribution, filters, export); trade tags added as free-form, user-owned metadata.
+## D30 — Pause ships as a self-imposed, recorded cooling-off timer, not a block: VIRAAM has no broker access and must not imply it can stop an order. Success = pauses kept ÷ started.
+## D31 — PWA with a hand-written service worker (app shell + immutable assets only); no new dependency. User data stays in localStorage, never in the SW cache.
+## D32 — Submission adds a 3-page visual deck matching the shortlisted-deck format studied on ProductPrep (Groww APM decks); the 2-page memo is kept.
+

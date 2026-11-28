@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>VIRAAM — APM Product Case (3-page deck)</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  :root { --ink:#0F1B24; --mute:#4B5B68; --line:#D7E0E6; --em:#0E9F6E; --em2:#E7F7F0; --navy:#0A1016; --loss:#C2413B; --soft:#F4F8FA; }
+  body { margin:0; font-family: "Segoe UI", Inter, system-ui, sans-serif; color:var(--ink); font-size:8.3pt; line-height:1.36; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .page { width:210mm; height:297mm; padding:9mm 10mm 7mm; position:relative; overflow:hidden; page-break-after:always; }
+  .page:last-child { page-break-after:auto; }
+  h1 { font-size:19pt; margin:0; letter-spacing:-0.02em; }
+  h2 { font-size:11pt; margin:0 0 4pt; color:var(--navy); display:flex; align-items:center; gap:6pt; }
+  h2 .tag { background:var(--em2); color:var(--em); border-radius:4pt; padding:1.5pt 6pt; font-size:9.5pt; }
+  h3 { font-size:9pt; margin:0 0 2pt; }
+  p { margin:0 0 3pt; }
+  ul { margin:0; padding-left:11pt; } li { margin:0 0 1.5pt; }
+  .row { display:flex; gap:8pt; } .col { flex:1; min-width:0; }
+  .head { display:flex; justify-content:space-between; align-items:flex-start; gap:10pt; margin-bottom:6pt; }
+  .brand { display:flex; align-items:center; gap:7pt; }
+  .logo { width:26pt; height:26pt; border-radius:7pt; background:var(--navy); display:grid; place-items:center; }
+  .who { font-size:8pt; color:var(--mute); line-height:1.35; }
+  .problem { background:var(--em2); border-left:4pt solid var(--em); border-radius:6pt; padding:6pt 9pt; font-size:9.3pt; flex:1; }
+  .card { border:1px solid var(--line); border-radius:7pt; padding:6pt 8pt; background:#fff; }
+  .soft { background:var(--soft); }
+  .stats { display:grid; grid-template-columns:repeat(5,1fr); gap:6pt; margin:5pt 0; }
+  .stat { border:1px solid var(--line); border-radius:7pt; padding:5pt 6pt; }
+  .stat b { display:block; font-size:16pt; letter-spacing:-0.03em; color:var(--navy); line-height:1.05; }
+  .stat span { font-size:7.4pt; color:var(--mute); }
+  table { width:100%; border-collapse:separate; border-spacing:0; font-size:7.7pt; }
+  th { background:var(--navy); color:#fff; text-align:left; padding:3.5pt 5pt; font-weight:600; }
+  th:first-child { border-top-left-radius:5pt; } th:last-child { border-top-right-radius:5pt; }
+  td { padding:3pt 5pt; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:nth-child(even) td { background:#FAFCFD; }
+  .ball { display:inline-block; width:11pt; height:11pt; border-radius:50%; border:1px solid #9FB3C0; vertical-align:middle; }
+  .src { font-size:6.6pt; color:var(--mute); }
+  .src a { color:var(--mute); }
+  .loop { display:grid; grid-template-columns:repeat(4,1fr); gap:4pt; align-items:stretch; font-size:7.6pt; }
+  .node { border:1px solid #F0C4C1; background:#FDF3F2; border-radius:6pt; padding:4pt 5pt; }
+  .node b { color:var(--loss); font-size:7pt; text-transform:uppercase; letter-spacing:0.04em; }
+  .fix { border:1px solid #A7E3CB; background:var(--em2); border-radius:6pt; padding:3pt 5pt; font-size:7.3pt; margin-top:3pt; }
+  .fix b { color:var(--em); }
+  .crop { overflow:hidden; border-radius:6pt; border:1px solid var(--line); background:var(--navy); }
+  .crop img { display:block; }
+  .call { font-size:7.4pt; border-left:2.5pt solid var(--em); padding:1pt 0 1pt 5pt; margin:0 0 4pt; }
+  .call b { color:var(--em); }
+  .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:5pt; }
+  .step { border-radius:7pt; overflow:hidden; border:1px solid var(--line); display:flex; flex-direction:column; }
+  .step .t { background:var(--navy); color:#fff; padding:4pt 6pt; font-weight:600; font-size:8pt; }
+  .step .t small { display:block; font-weight:400; color:#9FE7C8; font-size:6.8pt; }
+  .step .b { padding:4pt 6pt; font-size:7.4pt; flex:1; }
+  .step .k { padding:3pt 6pt 5pt; font-size:7.2pt; background:var(--em2); }
+  .pill { display:inline-block; border-radius:10pt; padding:1pt 5pt; font-size:6.8pt; font-weight:600; white-space:nowrap; }
+  .ns { background:var(--navy); color:#fff; } .lead { background:#E0F2FE; color:#075985; } .lag { background:#FEF3C7; color:#92400E; }
+  .foot { position:absolute; left:10mm; right:10mm; bottom:5mm; display:flex; justify-content:space-between; font-size:6.8pt; color:var(--mute); border-top:1px solid var(--line); padding-top:3pt; }
+  .em { color:var(--em); font-weight:600; } .loss { color:var(--loss); font-weight:600; }
+  .c { text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PAGE 1 ============================ -->
+<section class="page">
+  <div class="head">
+    <div style="width:30%">
+      <div class="brand">
+        <div class="logo"><svg width="16" height="16" viewBox="0 0 32 32"><path d="M10 7v18M16 7v18h8" stroke="#4FE3A6" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg></div>
+        <div><h1>VIRAAM</h1><div class="who">Pause · Reflect · Trade with discipline</div></div>
+      </div>
+      <div class="who" style="margin-top:4pt"><b>APM Product Case</b> · Option B<br/>Mohit Gautam</div>
+    </div>
+    <div class="problem"><b>Problem:</b> Indian retail F&amp;O traders don't mainly lose because they can't read charts. They lose because they <b>break their own rules after a loss</b> (bigger size, no stop, one more trade) and <b>can't see what that behaviour and the charges cost them</b>. Broker apps show <i>what</i> happened, never <i>whether the trade followed the plan</i>.</div>
+  </div>
+
+  <div class="row" style="gap:9pt">
+    <div style="width:34%">
+      <h2><span class="tag">Meet Rohan</span></h2>
+      <div class="card soft">
+        <div style="font-size:7.8pt"><b>27 · Bengaluru · IT engineer</b> <span class="src">(illustrative persona built from research themes)</span></div>
+        <ul style="margin-top:3pt">
+          <li>Buys NIFTY weekly options from his phone; ₹5 lakh account</li>
+          <li>Has written rules: 1% risk, 3 trades a day, 2% daily stop</li>
+          <li>Keeps an Excel journal for two weeks, then stops</li>
+          <li>Broker P&amp;L is green this month, so he assumes the process is fine</li>
+        </ul>
+        <div style="margin-top:4pt;font-weight:600">What traders like Rohan say</div>
+        <ul>
+          <li>"I know the rules. I just break them after a loss."</li>
+          <li>"I find out how much charges ate only at tax time."</li>
+          <li>"Journaling takes more time than the trades."</li>
+        </ul>
+        <div class="src" style="margin-top:3pt">Paraphrased from verified threads N3, N6, N1 in docs/USER_PAIN_POINTS.md (r/IndianStockMarket, r/RealDayTrading, r/Daytrading).</div>
+      </div>
+    </div>
+    <div class="col">
+      <h2>Rohan is stuck in the <span class="loss">post-loss loop</span></h2>
+      <div class="loop">
+        <div class="node"><b>1 · Trigger</b><br/>A stop is hit. Down ₹4,800 before 10:30.<div class="fix"><b>VIRAAM:</b> Pause timer + reflection checklist</div></div>
+        <div class="node"><b>2 · Urge</b><br/>Re-enters within 15 min at 1.8× size, no stop.<div class="fix"><b>VIRAAM:</b> Risk check flags size and missing stop before entry</div></div>
+        <div class="node"><b>3 · Escalation</b><br/>Third loss breaks the 2% daily stop; six trades.<div class="fix"><b>VIRAAM:</b> Rule engine prices each breach in ₹</div></div>
+        <div class="node"><b>4 · Blindness</b><br/>Week ends green; charges and breaches stay invisible.<div class="fix"><b>VIRAAM:</b> Evidence, replay, Scenario Lab, weekly review</div></div>
+      </div>
+      <p style="margin-top:5pt;font-size:7.6pt">The loop repeats because <b>feedback is late, aggregated and emotional</b>. The trader sees net P&amp;L, not "the 13 trades after your daily cap lost ₹49,993" or "charges were 41% of gross profit". <span class="src">(Both figures from the labelled synthetic demo journal.)</span></p>
+      <div class="card soft" style="font-size:7.6pt;margin-top:4pt"><b>Insight:</b> the most persuasive number for a trader is the P&amp;L of the trades where <i>they did not follow their own plan</i>. It can be computed from a CSV and a rulebook, in the browser, in under a minute.</div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:7pt">Scale of the problem: <span style="font-weight:400;font-style:italic">Rohan is not alone</span></h2>
+  <div class="stats">
+    <div class="stat"><b>87.7%</b><span>of 87.71 lakh individual F&amp;O traders lost money in FY26, after costs</span></div>
+    <div class="stat"><b>₹91,685 cr</b><span>aggregate net loss of individuals in FY26</span></div>
+    <div class="stat"><b>4.4 lakh</b><span>traders turned from gross profit to net loss by transaction costs</span></div>
+    <div class="stat"><b>93%</b><span>trade only options; options were 92% of losses</span></div>
+    <div class="stat"><b>&gt;95%</b><span>loss-makers among traders active 4+ consecutive years</span></div>
+  </div>
+  <div class="src">Sources: SEBI, "Study: Profitability of Individual Traders in the Equity Derivatives Segment FY25–FY26" (20 Aug 2026), <a href="https://www.sebi.gov.in/reports-and-statistics/research/aug-2026/study-profitability-of-individual-traders-in-the-equity-derivatives-segment-fy25-fy26-_103835.html">sebi.gov.in …_103835</a>; "Study: Trading Behaviour of Individual Traders FY25–FY26", <a href="https://www.sebi.gov.in/reports-and-statistics/research/aug-2026/study-trading-behaviour-of-individual-traders-in-the-equity-derivatives-segment-fy25-fy26-_103836.html">…_103836</a>. Findings are descriptive, not causal.</div>
+
+  <div class="row" style="margin-top:7pt">
+    <div style="width:57%">
+      <h2>Pain points → solutions, prioritised</h2>
+      <table>
+        <tr><th>Pain point (evidence)</th><th>VIRAAM solution</th><th class="c">Effort</th><th class="c">Impact</th></tr>
+        <tr><td>Wrong or unexplained P&amp;L after import (N1, N4, N22)</td><td>Two-way FIFO + reconciliation report</td><td class="c"><span class="ball" style="background:conic-gradient(var(--navy) 0 75%,#fff 0)"></span></td><td class="c"><span class="ball" style="background:conic-gradient(var(--em) 0 100%,#fff 0)"></span></td></tr>
+        <tr><td>Charges invisible and changing (N6; STT raised Apr 2026)</td><td>Versioned NSE charges engine</td><td class="c"><span class="ball" style="background:conic-gradient(var(--navy) 0 50%,#fff 0)"></span></td><td class="c"><span class="ball" style="background:conic-gradient(var(--em) 0 100%,#fff 0)"></span></td></tr>
+        <tr><td>Knows the rules, breaks them after losses (N6, N7)</td><td>Rule engine, Pause, pre-trade risk check</td><td class="c"><span class="ball" style="background:conic-gradient(var(--navy) 0 50%,#fff 0)"></span></td><td class="c"><span class="ball" style="background:conic-gradient(var(--em) 0 100%,#fff 0)"></span></td></tr>
+        <tr><td>Journaling takes too long, gets abandoned (N3)</td><td>Zero-typing insights from the CSV</td><td class="c"><span class="ball" style="background:conic-gradient(var(--navy) 0 25%,#fff 0)"></span></td><td class="c"><span class="ball" style="background:conic-gradient(var(--em) 0 75%,#fff 0)"></span></td></tr>
+        <tr><td>Distrust of "AI insights"; privacy (N5)</td><td>Cited evidence, local-first, labelled ML</td><td class="c"><span class="ball" style="background:conic-gradient(var(--navy) 0 75%,#fff 0)"></span></td><td class="c"><span class="ball" style="background:conic-gradient(var(--em) 0 75%,#fff 0)"></span></td></tr>
+      </table>
+      <div class="src" style="margin-top:2pt">N-numbers: 70 verified discussions in docs/USER_PAIN_POINTS.md and RESEARCH.md. Effort and impact are product judgements.</div>
+    </div>
+    <div class="col">
+      <h2>Why existing products fall short</h2>
+      <table>
+        <tr><th>Product</th><th>Gap for Rohan</th></tr>
+        <tr><td><b>TradeZella</b><br/>$35–59/mo</td><td>USD-first; Indian charges and brokers not confirmed; spread-P&amp;L complaints</td></tr>
+        <tr><td><b>TradesViz</b><br/>$0–29.99/mo</td><td>Strong analytics and rules, but no Indian charge model or in-the-moment intervention</td></tr>
+        <tr><td><b>Edgewonk</b> $197/yr</td><td>Deep, but heavy manual tagging</td></tr>
+        <tr><td><b>Zerodha Console</b> free</td><td>Tags only; Zerodha removed its journal for "extremely low usage" (Jul 2025)</td></tr>
+      </table>
+      <div class="card soft" style="margin-top:4pt;font-size:7.6pt"><b>Opportunity:</b> nobody combines <span class="em">India-accurate P&amp;L</span>, <span class="em">rule-level evidence in ₹</span> and an <span class="em">in-the-moment pause</span>, free and private by default.</div>
+      <div class="src">Pricing verified 28 Nov 2026 (docs/COMPETITORS.md).</div>
+    </div>
+  </div>
+  <h2 style="margin-top:7pt">Why now</h2>
+  <div class="row" style="font-size:7.6pt">
+    <div class="card col"><b class="em">Costs are rising.</b> STT paid by individuals rose 35% in a year (₹4,920 cr → ₹6,645 cr), and STT's share of trading costs rose from 13% (FY22) to 27% (FY26). Traders need date-correct charge maths.</div>
+    <div class="card col"><b class="em">Regulators are watching behaviour.</b> SEBI now publishes trader-behaviour studies; active traders fell 18% in FY26. Tools must support discipline, not more trading.</div>
+    <div class="card col"><b class="em">Journals failed on effort.</b> Zerodha retired its journal for low usage (Jul 2025). The gap is analysis that needs no typing, straight from the tradebook.</div>
+  </div>
+  <div class="src" style="margin-top:2pt">STT and trader-count figures: SEBI FY25–FY26 studies above. Zerodha: TradingQnA thread 183717.</div>
+  <div class="foot"><span>VIRAAM · APM product case · page 1/3</span><span>Live: viraam-mu.vercel.app · Source: github.com/mohit-gautam7/viraam</span></div>
+</section>
+
+<!-- ============================ PAGE 2 ============================ -->
+<section class="page">
+  <div class="head" style="margin-bottom:3pt">
+    <h2 style="font-size:13pt;margin:0;display:block">Solution: <span class="em">VIRAAM</span>, a working, local-first discipline workspace</h2>
+    <div class="who" style="text-align:right">Built and deployed · 94 unit + 24 E2E tests</div>
+  </div>
+  <p style="font-size:8pt">Import → <b>Understand</b> → <b>Reflect</b> → <b>Simulate</b> → <b>Improve</b>. No account, no broker keys, no order execution, and every number traces back to trades. All screenshots are the live app running on the labelled synthetic demo.</p>
+
+  <div class="row" style="margin-top:4pt">
+    <div style="width:58%">
+      <div class="crop" style="height:56mm"><img src="../screenshots/landing-1440.png" style="width:100%"/></div>
+    </div>
+    <div class="col">
+      <h3>1 · Clear entry, zero friction</h3>
+      <div class="call"><b>Launch Live App</b> opens a 144-trade demo instantly. No sign-up.</div>
+      <div class="call"><b>3D risk landscape</b>: median drawdown by risk per trade × volatility, computed from the journal, with a 2D table fallback.</div>
+      <div class="call"><b>Interactive preview</b>: move the trade cap or cooldown and see avoided vs missed P&amp;L live.</div>
+      <h3 style="margin-top:4pt">2 · Import that reconciles</h3>
+      <div class="call">Zerodha tradebook or any broker CSV via column mapping. <b>FIFO both ways</b>, partial fills, reversals, open positions.</div>
+      <div class="call"><b>Reconciliation</b>: FIFO P&amp;L = cash-flow check, quantity balance, calculated vs reported charges, undo.</div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:6pt">
+    <div class="col">
+      <div class="crop" style="height:50mm"><img src="../screenshots/scenario-1440.png" style="width:100%"/></div>
+      <h3 style="margin-top:3pt">3 · Scenario Lab (signature feature)</h3>
+      <div class="call">Replays <b>his own trades</b> under a trade cap, loss cap or cooldown: <b>avoided losers vs missed winners</b>. Labelled a mechanical filter.</div>
+      <div class="call">Block-bootstrap Monte Carlo, stress tests, 3D risk surface; save and compare scenarios.</div>
+    </div>
+    <div class="col">
+      <div class="crop" style="height:50mm"><img src="../screenshots/replay-1440.png" style="width:100%"/></div>
+      <h3 style="margin-top:3pt">4 · Replay + "Why was it flagged?"</h3>
+      <div class="call">Session playback with no future data; candles only from the trader's own OHLC file.</div>
+      <div class="call">Evidence panel: <b>rule breach</b> + <b>Isolation Forest</b> score with feature deviations. "Evidence ≠ proof of emotion."</div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:6pt">
+    <div class="col">
+      <div class="crop" style="height:46mm"><img src="../screenshots/pause-1440.png" style="width:100%"/></div>
+      <h3 style="margin-top:3pt">5 · Pause: breaking the loop in the moment</h3>
+      <div class="call">From the risk check or header: a 5–30 min timer, breathing guide and three reflection questions. Records <b>kept vs ended-early</b>.</div>
+    </div>
+    <div class="col">
+      <div class="crop" style="height:46mm"><img src="../screenshots/reports-1440.png" style="width:100%"/></div>
+      <h3 style="margin-top:3pt">6 · Reports at parity with global journals</h3>
+      <div class="call">P&amp;L calendar, 9 breakdowns, R-distribution, tags, filters, export. Every figure <b>after Indian charges</b>.</div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:6pt">Feature → impact</h2>
+  <table>
+    <tr><th style="width:22%">Feature</th><th style="width:42%">What it does</th><th>Why it matters for Rohan</th></tr>
+    <tr><td>Versioned charges engine</td><td>STT, NSE transaction, SEBI, stamp, GST and brokerage by trade date; tested against hand-computed fixtures</td><td>Sees how much of his gross profit charges take (41% in the demo)</td></tr>
+    <tr><td>Rule engine + discipline score</td><td>9 rules; score = 0.35 clean + 0.25 severity + 0.2 risk + 0.2 session, every component shown</td><td>One honest number he can audit and improve</td></tr>
+    <tr><td>Isolation Forest (in browser)</td><td>Pre-trade features only, chronological split, model card; flag rates 10.5 / 10.7 / 10.0%, seed ρ 0.988</td><td>Surfaces "unlike you" entries without inventing labels</td></tr>
+    <tr><td>Deterministic assistant</td><td>14 questions; every answer cites trade IDs that open in Replay; no LLM</td><td>Trustworthy answers; nothing leaves his phone</td></tr>
+    <tr><td>Installable PWA</td><td>Add to home screen, offline app shell, dark/light themes, Simple/Advanced modes</td><td>Fits a phone-first trader at 9:15 IST</td></tr>
+  </table>
+  <div class="foot"><span>VIRAAM · APM product case · page 2/3</span><span>Screens: live app, synthetic demo data (labelled in-app)</span></div>
+</section>
+
+<!-- ============================ PAGE 3 ============================ -->
+<section class="page">
+  <h2 style="font-size:12pt">Launch plan, with a KPI for every phase</h2>
+  <div class="steps">
+    <div class="step"><div class="t">Phase 1 · Trust the numbers<small>Weeks 0–6 · private beta, 50 traders</small></div><div class="b">Import and reconciliation, charges, dashboard, reports. Fix broker edge cases from real files.</div><div class="k"><b>KPI:</b> ≥ 99% of imported trades reconcile to the contract note within ₹1</div></div>
+    <div class="step"><div class="t">Phase 2 · See the leak<small>Weeks 6–12 · public launch</small></div><div class="b">Rule engine, evidence, replay, assistant with citations; weekly review ritual.</div><div class="k"><b>KPI:</b> 40% activation (import → first insight &lt; 2 min); 30% D30 retention</div></div>
+    <div class="step"><div class="t">Phase 3 · Break the loop<small>Months 3–6</small></div><div class="b">Pause, pre-trade check habit, Scenario Lab rule experiments; verified Upstox / Dhan / Angel presets.</div><div class="k"><b>KPI:</b> ≥ 60% of pauses kept; 2+ risk checks per active day</div></div>
+    <div class="step"><div class="t">Phase 4 · Monetise<small>Months 6–12</small></div><div class="b">Pro ₹299/mo (₹2,499/yr): unlimited history, advanced reports, multi-account; opt-in read-only broker sync.</div><div class="k"><b>KPI:</b> 4% free→paid; LTV:CAC ≥ 3</div></div>
+  </div>
+
+  <div class="row" style="margin-top:5pt">
+    <div style="width:56%">
+      <h2>Success metrics</h2>
+      <table>
+        <tr><th>Metric</th><th>Type</th><th>Why</th></tr>
+        <tr><td><b>Weekly active traders whose clean-trade share rises over 4 weeks</b></td><td><span class="pill ns">North Star</span></td><td>The product's job is behaviour change, not app opens</td></tr>
+        <tr><td>Import success rate (reconciled, no manual fixes)</td><td><span class="pill lead">Leading</span></td><td>Without trusted numbers nothing else works</td></tr>
+        <tr><td>Time from import to first evidence card</td><td><span class="pill lead">Leading</span></td><td>Activation proxy; target under 2 min</td></tr>
+        <tr><td>Pauses kept ÷ started; risk checks per trading day</td><td><span class="pill lead">Leading</span></td><td>Directly measures loop-breaking</td></tr>
+        <tr><td>Weekly reviews completed with one rule chosen</td><td><span class="pill lead">Leading</span></td><td>The ritual that compounds</td></tr>
+        <tr><td>₹ lost to rule breaches per trader (4-week trend)</td><td><span class="pill lag">Lagging</span></td><td>Outcome; reported as association, never a promise</td></tr>
+        <tr><td>Paid conversion, retention, anomaly false-positive feedback</td><td><span class="pill lag">Lagging</span></td><td>Business health and model trust</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <h2>Go-to-market</h2>
+      <ul style="font-size:7.8pt">
+        <li><b>Positioning:</b> "See what your worst habit cost you last month, in rupees."</li>
+        <li><b>Content-led:</b> anonymised "cost of revenge trading" teardowns on r/IndianStockMarket, X and YouTube; SEBI-statistic explainers.</li>
+        <li><b>Educator partnerships:</b> free cohort dashboards for trading educators, rev-share on Pro.</li>
+        <li><b>Product-led loop:</b> a shareable, privacy-safe weekly card ("3 rules kept, ₹ saved vs last week").</li>
+        <li><b>No paid ads</b> until activation &gt; 40% and payback &lt; 3 months.</li>
+      </ul>
+      <h2 style="margin-top:5pt">Monetisation (hypothesis)</h2>
+      <ul style="font-size:7.8pt">
+        <li><b>Free forever:</b> import, charges, dashboard, rules, pause, risk check.</li>
+        <li><b>Pro ₹299/mo:</b> unlimited history, Scenario Lab saves, advanced reports, multi-account.</li>
+        <li><b>Never:</b> selling data, payment for order flow, tips. Test willingness to pay at ₹199 / 249 / 299.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 style="margin-top:5pt">Risks, pitfalls and fallbacks</h2>
+  <table>
+    <tr><th style="width:22%">Risk</th><th style="width:38%">Pitfall</th><th>Fallback / turnaround</th></tr>
+    <tr><td><b>Regulatory</b> (SEBI advice rules)</td><td>Rule checks read as investment advice</td><td>No recommendations, targets or execution; disclaimers on every screen; legal review before Pro</td></tr>
+    <tr><td><b>Trust in numbers</b></td><td>One wrong P&amp;L destroys credibility (N1, N4)</td><td>Reconciliation report; reported vs calculated charges; open positions never booked</td></tr>
+    <tr><td><b>Privacy</b></td><td>Traders won't upload tradebooks to a server (N5)</td><td>Local-first by design; export and delete; any future sync opt-in and read-only</td></tr>
+    <tr><td><b>Over-claiming</b> (ML, scenarios)</td><td>"AI says you're on tilt"; "rules would have made ₹X"</td><td>Unsupervised, labelled ML with no emotion labels; Scenario Lab says "mechanical filter" and shows missed winners</td></tr>
+    <tr><td><b>Habit decay</b></td><td>Journals are abandoned within weeks (N3)</td><td>Zero-typing value from the CSV; Pause and weekly review are one-minute rituals</td></tr>
+  </table>
+
+  <h2 style="margin-top:5pt">Market sizing (bottom-up)</h2>
+  <table>
+    <tr><th>Layer</th><th>Basis</th><th class="c">Conservative</th><th class="c">Base</th><th class="c">Optimistic</th></tr>
+    <tr><td>Market</td><td>87.71 lakh individual F&amp;O traders (SEBI FY26); 1.45 crore monthly active traders (NSE)</td><td colspan="3" class="c">87.71 lakh</td></tr>
+    <tr><td>Serviceable</td><td>Traders with a journaling / discipline problem who would try a tool (8%, assumption)</td><td colspan="3" class="c">7.02 lakh</td></tr>
+    <tr><td>Paying users, year 3</td><td>Obtainable share of serviceable market: 0.05% / 0.34% / 0.82%</td><td class="c">350</td><td class="c">2,385</td><td class="c">5,753</td></tr>
+    <tr><td>Year-3 ARR</td><td>₹299/mo, 35% annual mix (ARPU ₹267)</td><td class="c">₹14.1 L</td><td class="c">₹75.7 L</td><td class="c">₹187.5 L</td></tr>
+  </table>
+  <div class="src" style="margin-top:2pt">Assumptions and sensitivity in model/Viraam-Financial-Model.xlsx. A top-down TAM (1.45 cr × ₹299 × 12) is not used: it overstates willingness to pay.</div>
+
+  <div class="row" style="margin-top:5pt">
+    <div class="card soft col" style="font-size:7.8pt">
+      <h3>Built and verified (not a mock-up)</h3>
+      <ul>
+        <li>Live at <b>viraam-mu.vercel.app</b> (auto-deploys from <code>main</code>) + GitHub Pages mirror</li>
+        <li>94 unit + 24 E2E tests (hand-computed charge/FIFO fixtures, ML leakage test, axe)</li>
+        <li>Lighthouse: desktop perf 100, mobile 86–91; a11y, best practices, SEO 100</li>
+      </ul>
+    </div>
+    <div class="card col" style="font-size:7.8pt">
+      <h3>Honest limits</h3>
+      <ul>
+        <li>Only Zerodha's export schema is verified; other brokers use column mapping</li>
+        <li>No licensed live market data; demo data is synthetic and labelled</li>
+        <li>No user interviews yet; persona and quotes paraphrase public posts; name not trademark-cleared</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>VIRAAM · APM product case · page 3/3</span><span>Decision support only. Not investment advice. No order execution.</span></div>
+</section>
+</body>
+</html>
