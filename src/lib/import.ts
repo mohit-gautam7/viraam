@@ -67,6 +67,7 @@ const tradeSchema = z.object({
   durationMin: optionalNumber,
   stopMoved: z.union([z.string(), z.boolean()]).optional(),
   followedPlan: z.union([z.string(), z.boolean()]).optional(),
+  tags: z.string().optional(),
 });
 
 function truthy(value: unknown): boolean {
@@ -139,6 +140,7 @@ export function parseRows(rows: Record<string, string>[], headers: string[]): Pa
       stopMoved: truthy(r.stopMoved),
       followedPlan: r.followedPlan === undefined ? true : truthy(r.followedPlan),
       notes: r.notes?.trim() ?? '',
+      tags: r.tags ? r.tags.split(/[;,]/).map((x) => x.trim().toLowerCase()).filter(Boolean).slice(0, 12) : undefined,
       source: 'import',
     });
   });
@@ -429,6 +431,7 @@ export function toCsv(trades: Trade[]): string {
     stopMoved: t.stopMoved,
     followedPlan: t.followedPlan,
     notes: t.notes,
+    tags: (t.tags ?? []).join(';'),
   }));
   // escapeFormulae: cells starting with = + - @ are prefixed so spreadsheets do not execute them.
   return Papa.unparse(rows, { escapeFormulae: true });

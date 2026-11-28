@@ -7,6 +7,7 @@ const routes = [
   ['/app/risk-check', 'Would this trade survive your own rules?'],
   ['/app/behaviour', 'Where the rules break — and what it costs'],
   ['/app/replay', 'Step through the session as it happened.'],
+  ['/app/reports', 'Every cut of your performance, after charges.'],
   ['/app/assistant', 'Ask your own journal a hard question.'],
   ['/app/journal', 'Every trade, including the ugly ones.'],
   ['/app/scenario', 'Replay your own trades under better rules.'],
@@ -185,6 +186,18 @@ test.describe('core journeys', () => {
     await expect(page.getByText(/Saved\. The next review starts with this focus/i)).toBeVisible();
     await page.reload();
     await expect(page.locator('tbody')).toContainText(focus);
+  });
+
+  test('reports: filters drive KPIs, calendar links to replay, breakdown switches', async ({ page }) => {
+    await openDemo(page);
+    await page.goto('/app/reports');
+    await expect(page.getByText('144 of 144 trades in view')).toBeVisible();
+    await page.getByLabel('Direction').selectOption('Short');
+    await expect(page.getByText(/^\d+ of 144 trades in view/)).not.toHaveText('144 of 144 trades in view');
+    await page.getByRole('button', { name: 'Weekday' }).click();
+    await expect(page.getByRole('rowheader', { name: 'Mon' })).toBeVisible();
+    await page.locator('a[href*="/app/replay?day="]').first().click();
+    await expect(page).toHaveURL(/\/app\/replay\?day=/);
   });
 
   test('deep link to a nested route works on a fresh load', async ({ page }) => {

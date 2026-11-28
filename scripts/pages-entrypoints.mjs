@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
-const routes = ['app', 'app/dashboard', 'app/import', 'app/risk-check', 'app/behaviour', 'app/replay', 'app/assistant', 'app/journal', 'app/scenario', 'app/review', 'app/methodology', 'app/market', 'app/settings'];
+const routes = ['app', 'app/dashboard', 'app/import', 'app/risk-check', 'app/behaviour', 'app/replay', 'app/reports', 'app/assistant', 'app/journal', 'app/scenario', 'app/review', 'app/methodology', 'app/market', 'app/settings'];
 const index = join(dist, 'index.html');
 copyFileSync(index, join(dist, '404.html'));
 for (const r of routes) {

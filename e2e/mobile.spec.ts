@@ -24,7 +24,7 @@ test('mobile menu opens, navigates and closes', async ({ page }) => {
   await expect(page.locator('main')).not.toContainText('NaN');
 });
 
-for (const path of ['/app/dashboard', '/app/scenario', '/app/replay', '/app/import', '/app/behaviour']) {
+for (const path of ['/app/dashboard', '/app/scenario', '/app/replay', '/app/import', '/app/behaviour', '/app/reports']) {
   test(`no horizontal page overflow on ${path}`, async ({ page }) => {
     await page.goto('/app?demo=1');
     await expect(page).toHaveURL(/\/app\/dashboard/, { timeout: 15_000 });

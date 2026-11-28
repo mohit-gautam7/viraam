@@ -21,7 +21,7 @@ import { dateWithYear, money, pct, rMultiple, timeShort } from '../lib/format';
 import { cn } from '../lib/cn';
 import { makeId, useStore } from '../store/useStore';
 import { Card, EmptyState, Field, KeyValue, Modal } from '../components/ui';
-import { StrategyGroups } from '../components/StrategyGroups';
+import { StrategyGroups, TagEditor } from '../components/StrategyGroups';
 
 const optionalNumber = z.preprocess(
   (v) => (v === '' || v === undefined || v === null ? undefined : Number(v)),
@@ -203,8 +203,11 @@ export default function Journal() {
       r.stop && r.stop > 0
         ? Math.round(Math.abs(r.entry - r.stop) * r.qty)
         : Math.max(0, Math.round(Math.abs(grossPnl) / 1.5));
-    const existing = editingId ? annotated.find((t) => t.id === editingId) : null;
+    const existing = editingId ? trades.find((t) => t.id === editingId) : null;
     const trade: Trade = {
+      // Keep metadata the form does not edit (tags, strategy, import batch, executions, exit time).
+      ...(existing ? { tags: existing.tags, strategyId: existing.strategyId, batchId: existing.batchId, executionIds: existing.executionIds, exitDate: existing.exitDate, chargesReported: existing.chargesReported } : {}),
+      costsBasis: existing && existing.costs === r.costs ? existing.costsBasis : 'user',
       id: editingId ?? makeId(),
       date: r.date,
       symbol: r.symbol.trim(),
@@ -480,6 +483,7 @@ export default function Journal() {
               <KeyValue label="Setup / emotion" value={`${detail.setup} · ${detail.emotion}`} />
               <KeyValue label="Source" value={detail.source} />
             </div>
+            <TagEditor tradeId={detail.id} />
             <div className="rounded-xl bg-paper-soft p-3">
               <div className="label mb-1">Journal note</div>
               <p className="text-xs leading-6 text-ink-600">{detail.notes || 'No note was recorded for this trade.'}</p>

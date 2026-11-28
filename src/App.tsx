@@ -14,6 +14,7 @@ const Assistant = lazy(() => import('./pages/Assistant'));
 const Journal = lazy(() => import('./pages/Journal'));
 const ScenarioLab = lazy(() => import('./pages/ScenarioLab'));
 const Replay = lazy(() => import('./pages/Replay'));
+const Reports = lazy(() => import('./pages/Reports'));
 const WeeklyReview = lazy(() => import('./pages/WeeklyReview'));
 const Methodology = lazy(() => import('./pages/Methodology'));
 const MarketContext = lazy(() => import('./pages/MarketContext'));
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="journal" element={<Journal />} />
           <Route path="scenario" element={<ScenarioLab />} />
           <Route path="replay" element={<Replay />} />
+          <Route path="reports" element={<Reports />} />
           <Route path="review" element={<WeeklyReview />} />
           <Route path="methodology" element={<Methodology />} />
           <Route path="market" element={<MarketContext />} />

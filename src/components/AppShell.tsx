@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bot,
   CalendarCheck,
+  CalendarDays,
   ChevronRight,
   Database,
   FlaskConical,
@@ -39,6 +40,7 @@ const NAV = [
     items: [
       { to: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard, simple: true },
       { to: '/app/import', label: 'Import & reconcile', icon: Upload, simple: true },
+      { to: '/app/reports', label: 'Reports & calendar', icon: CalendarDays, simple: true },
       { to: '/app/risk-check', label: 'Risk check', icon: ShieldCheck, simple: true },
       { to: '/app/behaviour', label: 'Behaviour & ML', icon: Activity },
       { to: '/app/replay', label: 'Replay', icon: PlayCircle },
@@ -61,6 +63,7 @@ const TITLES: Record<string, { title: string; sub: string }> = {
   '/app/dashboard': { title: 'Dashboard', sub: 'The week in evidence, not vibes.' },
   '/app/risk-check': { title: 'Risk check', sub: 'Check the trade against your rules before you click.' },
   '/app/behaviour': { title: 'Behaviour analytics', sub: 'Where discipline breaks — and what it costs.' },
+  '/app/reports': { title: 'Reports', sub: 'Calendar, breakdowns and distributions — after charges.' },
   '/app/replay': { title: 'Replay & evidence', sub: 'Step through a session, trade by trade, with no future data.' },
   '/app/assistant': { title: 'Assistant', sub: 'Deterministic answers from your own trades, with citations.' },
   '/app/journal': { title: 'Trade journal', sub: 'Every decision, with the context that produced it.' },

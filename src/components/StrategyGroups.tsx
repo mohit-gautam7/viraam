@@ -1,6 +1,7 @@
 import { Layers, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { money, signedMoney } from '../lib/format';
+import { normaliseTags } from '../lib/reports';
 import { cn } from '../lib/cn';
 import type { StrategyGroup, Trade } from '../lib/types';
 import { makeId, useStore } from '../store/useStore';
@@ -128,5 +129,35 @@ export function StrategyGroups() {
         </div>
       </Modal>
     </Card>
+  );
+}
+
+/** Inline tag editor for one trade (stored on the raw trade, used by Reports filters). */
+export function TagEditor({ tradeId }: { tradeId: string }) {
+  const trade = useStore((s) => s.trades.find((t) => t.id === tradeId));
+  const updateTrade = useStore((s) => s.updateTrade);
+  const [text, setText] = useState('');
+  if (!trade) return null;
+  const tags = trade.tags ?? [];
+  const add = () => {
+    const next = normaliseTags([...tags, text].join(','));
+    if (next.length !== tags.length) updateTrade({ ...trade, tags: next });
+    setText('');
+  };
+  return (
+    <div>
+      <div className="label mb-1.5">Tags</div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {tags.map((t) => (
+          <button key={t} type="button" className="chip hover:border-loss hover:text-loss" onClick={() => updateTrade({ ...trade, tags: tags.filter((x) => x !== t) })} aria-label={`Remove tag ${t}`}>
+            #{t} ×
+          </button>
+        ))}
+        <form className="flex gap-1.5" onSubmit={(e) => { e.preventDefault(); add(); }}>
+          <input className="input !w-40 !py-1 text-xs" value={text} maxLength={60} onChange={(e) => setText(e.target.value)} placeholder="Add tag, e.g. gap-day" aria-label="New tag" />
+          <button type="submit" className="btn-ghost !px-3 !py-1 text-xs" disabled={!text.trim()}>Add</button>
+        </form>
+      </div>
+    </div>
   );
 }

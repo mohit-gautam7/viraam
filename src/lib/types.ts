@@ -59,6 +59,8 @@ export interface Trade {
   batchId?: string;
   /** User-confirmed multi-leg strategy group. */
   strategyId?: string;
+  /** Free-form user tags (playbook names, mistakes, market conditions). */
+  tags?: string[];
 }
 
 export interface StrategyGroup {
@@ -132,7 +134,7 @@ export const DEFAULT_RULES: Rules = {
 };
 
 export const DEFAULT_PROFILE: Profile = {
-  name: 'Aarav',
+  name: 'Mohit',
   experience: '1–3 years',
   market: 'F&O',
 };
