@@ -76,6 +76,7 @@
         <li><b>Behaviour analytics</b> — per-rule breach cost (breached vs clean, per-trade averages), overtrading by day, setup performance, time-of-day patterns.</li>
         <li><b>Deterministic assistant</b> — 14 questions, every answer cites trade IDs that open in Replay; no LLM.</li>
         <li><b>Scenario lab</b> — replays your own history under a trade cap, loss cap or cooldown (avoided losers vs missed winners), block-bootstrap Monte Carlo with stress tests, rotatable 3D risk surface. Plus an in-browser Isolation Forest (chronological split, model card) and a replay timeline.</li>
+        <li><b>Reports</b> — P&amp;L calendar, 9 breakdowns, R distribution, filters, tags, export.</li>
         <li><b>Weekly review</b> — 4-step ritual, saved locally, survives reload.</li>
         <li><b>Methodology + settings</b> — every metric defined; rules editable; export CSV/JSON; delete all.</li>
       </ul>
@@ -125,7 +126,7 @@
       <ul>
         <li>React 19 + TS + Vite; Zustand (persist, <code>viraam-store-v1</code> schema v2); Recharts; R3F (lazy chunk).</li>
         <li>No backend, no accounts, no paid AI API, no analytics, no cookies.</li>
-        <li>Engines: <code>charges.ts</code>, <code>executions.ts</code>, <code>rules.ts</code>, <code>analytics.ts</code>, <code>isolationForest.ts</code>, <code>whatIf.ts</code>. Live: mohit-gautam7.github.io/viraam</li>
+        <li>Engines: <code>charges.ts</code>, <code>executions.ts</code>, <code>rules.ts</code>, <code>analytics.ts</code>, <code>isolationForest.ts</code>, <code>whatIf.ts</code>. Live: viraam-mu.vercel.app</li>
         <li>Data never leaves the browser; export CSV/JSON + delete in Settings.</li>
       </ul>
     </div>
@@ -174,7 +175,7 @@
   <div class="cols">
     <div>
       <h3>P0 — shipped (v1)</h3>
-      <p>Demo + onboarding, reconciled FIFO import + real charges, Isolation Forest, Scenario Lab what-if/bootstrap/3D, replay, dashboard verdict, risk checker, behaviour analytics + breach cost, deterministic assistant, journal CRUD, scenario lab, weekly review, methodology + settings, 88 unit + 20 E2E tests.</p>
+      <p>Demo + onboarding, reconciled FIFO import + real charges, Isolation Forest, Scenario Lab what-if/bootstrap/3D, replay, dashboard verdict, risk checker, behaviour analytics + breach cost, deterministic assistant, journal CRUD, scenario lab, weekly review, methodology + settings, 94 unit + 22 E2E tests.</p>
     </div>
     <div>
       <h3>P1 — next 90 days</h3>
@@ -188,9 +189,9 @@
   <div class="cols">
     <div>
       <ul>
-        <li>All 12 routes render; deployed live with HTTP 200 deep links.</li>
-        <li>88 unit tests incl. hand-computed charge/FIFO fixtures and an ML leakage test — all green.</li>
-        <li>20 E2E tests incl. axe (0 serious/critical) — all green. Lighthouse desktop 96/100/100/100, mobile 81–83.</li>
+        <li>All 13 routes render; live on Vercel (viraam-mu.vercel.app) with a GitHub Pages mirror.</li>
+        <li>94 unit tests incl. hand-computed charge/FIFO fixtures and an ML leakage test — all green.</li>
+        <li>22 E2E tests incl. axe (0 serious/critical) — all green. Lighthouse (Vercel) desktop 100, mobile 91; a11y 100.</li>
         <li><code>tsc --noEmit</code> and <code>npm run build</code> clean (chunk-size warning only).</li>
         <li>Browser smoke test at 1440×900: no console/page errors, no "NaN".</li>
       </ul>

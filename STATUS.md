@@ -4,9 +4,10 @@
 
 ## Current state
 
-- **Live:** https://mohit-gautam7.github.io/viraam/ (gh-pages `2f7de7e`). **Source:** `main` on https://github.com/mohit-gautam7/viraam.
+- **Live (primary):** https://viraam-mu.vercel.app (Vercel, auto-deploys from `main`). **Mirror:** https://mohit-gautam7.github.io/viraam/. **Source:** https://github.com/mohit-gautam7/viraam.
 - v2 shipped: dark premium landing with live 3D risk landscape and interactive what-if; versioned charges; two-way FIFO import with reconciliation, mapping, undo; Isolation Forest with model card; Scenario Lab (what-if, bootstrap, stress, 3D surface); Replay; assistant citations; multi-leg grouping; command palette; Simple/Advanced; dark/paper themes.
-- Tests: typecheck clean; lint 0 errors; 88 unit + 20 E2E pass (axe included). Lighthouse desktop 96/100/100/100, mobile 81–83/100/100/100.
+- Also: Reports page (calendar, breakdowns, R distribution, filters, export), trade tags, default profile name Mohit.
+- Tests: typecheck clean; lint 0 errors; 94 unit + 22 E2E pass (axe included). Lighthouse on Vercel: desktop 100, mobile 91 performance; accessibility and best practices 100.
 
 ## Known issues / limits
 

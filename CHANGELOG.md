@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## v2.2 — 28 Nov 2026
+
+- Vercel production deployment (https://viraam-mu.vercel.app) with auto-deploy from `main`, SPA rewrites, immutable caching and security headers; GitHub Pages kept as a mirror.
+- Reports page: P&L calendar, KPI strip, daily P&L, R-multiple distribution, 9 breakdown dimensions, filters, filtered CSV export.
+- Custom trade tags (journal detail), included in CSV import/export and Reports filters.
+- Default profile name: Mohit. robots.txt, sitemap.xml, canonical URL.
+- Fixed: editing a trade dropped tags, strategy group, import batch and execution IDs.
+
 ## v2.1 — 28 Nov 2026 (Claude Code pass)
 
 ### Added
@@ -34,3 +42,5 @@
 ## v1.0 — 27 Nov 2026
 
 Initial release: all routes, analytics engine, 45 unit + 8 E2E tests, two-page PDF, financial model, research docs, GitHub Pages deployment.
+
+

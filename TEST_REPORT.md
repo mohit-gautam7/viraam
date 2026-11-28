@@ -8,10 +8,11 @@ Run on 28 Nov 2026, Windows 11, Node 24.13, Chrome stable (Playwright channel `c
 |---|---|
 | `npm run typecheck` | Pass (0 errors) |
 | `npm run lint` | 0 errors, 14 warnings: 9 `react-hooks/set-state-in-effect` in pre-existing pages (WeeklyReview, Journal, Settings, Replay day reset), 4 `react-refresh/only-export-components` (files exporting helpers next to components), 1 unused eslint directive |
-| `npm run test` | **88 passed**, 1 skipped (opt-in ML report) in 10 files |
-| `npm run test:e2e` | **20 passed** (13 desktop-chrome at 1440×900, 7 mobile-chrome Pixel 7 at 390×844), 2.2 min |
+| `npm run test` | **94 passed**, 1 skipped (opt-in ML report) in 11 files |
+| `npm run test:e2e` | **22 passed** (14 desktop-chrome at 1440×900, 8 mobile-chrome Pixel 7 at 390×844), 2.5 min |
 | `ML_REPORT=1 npx vitest run src/lib/mlEval.report.test.ts` | Report written to `docs/ml-eval-output.json` |
-| Lighthouse 12 (live URL, landing) | Desktop 96 / 100 / 100 / 100; mobile 81–83 / 100 / 100 / 100 (local pages build, two runs; first live run before the bundle fix was 65) |
+| Lighthouse 12, Vercel production (https://viraam-mu.vercel.app) | Desktop 100 / 100 / 100 / 91→100 after robots.txt; mobile 91 / 100 / 100 / 91→100 (FCP 1.9 s, LCP 2.0 s, TBT 290 ms, CLS 0) |
+| Lighthouse 12, GitHub Pages mirror | Desktop 96; mobile 81–83 (first run before the bundle fix: 65) |
 
 ## Unit test inventory (src/lib)
 
@@ -27,6 +28,7 @@ Run on 28 Nov 2026, Windows 11, Node 24.13, Chrome stable (Playwright channel `c
 | `scenario.test.ts` | 7 | Parametric Monte Carlo |
 | `ml.test.ts` | 3 | z-score baseline |
 | `strategy.test.ts` | 1 | Multi-leg net premium and aggregation |
+| `reports.test.ts` | 6 | Breakdowns (incl. multi-key tags), Monday-first calendar, weekday/holding/R buckets, filters, tag normalisation |
 
 ## E2E inventory (`e2e/`)
 

@@ -61,3 +61,11 @@ Method: read every engine in `src/lib`, ran the app locally and on the live site
 | Rule severities differ slightly between `rules.ts` (breach.severity) and the score's severity table | Cosmetic in the UI; score uses the documented table |
 | Mobile Lighthouse performance 81–83 (target 90) | React + router + zustand vendor is 96 KB gz; further gains need SSR/prerender |
 | Trademark | Not cleared |
+
+### v2.1 additions — 28 Nov 2026
+
+| # | Issue | Severity | Evidence | Fix | Test | Status |
+|---|---|---|---|---|---|---|
+| 27 | Editing a trade in the journal silently dropped tags, strategy group, import batch, execution IDs and exit time (breaking undo and re-import protection) | P1 | `Journal.tsx` rebuilt the `Trade` from form fields only | Preserve non-form metadata from the stored trade; costs basis becomes `user` when edited | E2E journeys; manual | Fixed |
+| 28 | `/robots.txt` returned the SPA HTML on Vercel (Lighthouse SEO 91) | P3 | Lighthouse `robots-txt` audit | Real `public/robots.txt` + `sitemap.xml` + canonical/OG URL | Lighthouse | Fixed |
+| 29 | No calendar / breakdown reports that every competing journal offers | P1 (parity) | docs/COMPETITORS.md | `/app/reports` | 6 unit + 1 E2E | Fixed |
