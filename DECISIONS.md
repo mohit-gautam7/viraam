@@ -46,5 +46,5 @@ Rejected "TradeLens AI" (tradelens.app exists), "Niyam" (crypto exchange), "Sany
 ## D26 — Landing is in the entry bundle and the app shell is lazy; three.js and recharts only load on routes that use them.
 ## D27 — Multi-leg strategies are grouped only by user confirmation; max loss is not computed without confirmed contract details.
 
-## D28 — Primary host moved to Vercel (28 Nov 2026); GitHub Pages kept as a mirror. Reasons: SPA rewrites with real 200s, root URL, edge caching (mobile Lighthouse 91 vs 81–83), automatic deploys from `main`, previews and instant rollback. Free Hobby tier; no paid resources.
+## D28 — Primary host moved to Vercel (28 Nov 2026); GitHub Pages kept as a mirror. Reasons: SPA rewrites with real 200s, root URL, edge caching (mobile Lighthouse 86–91 vs 81–83), automatic deploys from `main`, previews and instant rollback. Free Hobby tier; no paid resources.
 ## D29 — Reports page added for parity with incumbent journals (P&L calendar, breakdowns, R distribution, filters, export); trade tags added as free-form, user-owned metadata.

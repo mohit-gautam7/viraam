@@ -47,13 +47,13 @@ npm run dev            # http://localhost:5173
 
 - Unit tests: **94 passed** (+1 opt-in report test). E2E: **22 passed** (desktop Chrome + Pixel 7) including axe scans with 0 serious/critical violations.
 - Typecheck clean; ESLint 0 errors (14 warnings, listed in `TEST_REPORT.md`).
-- Lighthouse on the Vercel production landing: desktop **100 / 100 / 100 / 100**; mobile (simulated slow 4G) **91 / 100 / 100 / 100** after adding robots.txt (performance / accessibility / best practices / SEO). GitHub Pages mirror: desktop 96, mobile 81–83.
+- Lighthouse on the Vercel production landing: desktop **100 / 100 / 100 / 100**; mobile (simulated slow 4G) **86–91 / 100 / 100 / 100** across runs (performance / accessibility / best practices / SEO). GitHub Pages mirror: desktop 96, mobile 81–83.
 
 ## Deployment
 
 **Primary: Vercel** (project `viraam`, team "mohit-gautam7's projects"). The project is linked to this GitHub repo with `main` as the production branch, so **every push to `main` deploys to production automatically**; other branches get preview URLs. `vercel.json` sets SPA rewrites (every route returns 200), immutable caching for hashed assets, security headers and an ignore step so only `main` builds.
 
-Why Vercel over GitHub Pages: real HTTP 200 for every client route without copy hacks or trailing-slash redirects, root path instead of `/viraam/`, edge CDN with long-term caching (mobile Lighthouse 91 vs 81–83 on Pages), automatic HTTPS, preview deployments per branch, one-click rollback.
+Why Vercel over GitHub Pages: real HTTP 200 for every client route without copy hacks or trailing-slash redirects, root path instead of `/viraam/`, edge CDN with long-term caching (mobile Lighthouse 86–91 vs 81–83 on Pages), automatic HTTPS, preview deployments per branch, one-click rollback.
 
 **Mirror: GitHub Pages.**
 

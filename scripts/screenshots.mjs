@@ -26,6 +26,8 @@ const shots = [
   { name: "scenario-surface-1440", path: "/app/scenario?tab=surface", viewport: { width: 1440, height: 900 }, demo: true, settle: 4000 },
   { name: "scenario-390", path: "/app/scenario", viewport: { width: 390, height: 844 }, demo: true },
   { name: "landing-demo-1440", path: "/#demo", viewport: { width: 1440, height: 900 } },
+  { name: "reports-1440", path: "/app/reports", viewport: { width: 1440, height: 1100 }, demo: true },
+  { name: "reports-390", path: "/app/reports", viewport: { width: 390, height: 844 }, demo: true },
 ];
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
